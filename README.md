@@ -1,4 +1,4 @@
-# Project Compound
+![project-compound](assets/header.png)
 
 [![tests](https://github.com/manesh1x/project-compound/actions/workflows/test.yml/badge.svg)](https://github.com/manesh1x/project-compound/actions/workflows/test.yml)
 
