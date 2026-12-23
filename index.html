@@ -1,0 +1,1404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project Compound</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Lato:wght@400;700;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: white course site. Centered nav with a navy pill, floating points card, light-blue quiz card, near-black console, full-screen iMessage-style mentor chat. Single light theme by choice. */
+:root{
+  --bg:#ffffff; --ink:#1f2430; --muted:#697386; --line:#e6e9f0; --soft:#f6f7fa;
+  --navy:#1b2a73; --blue:#2f6fe4; --blue-soft:#eaf2ff; --orange:#f08a00; --green:#16a34a; --red:#dc2626; --purple:#6d28d9;
+  --font:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.65;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;line-height:1.2;text-wrap:balance;letter-spacing:-.01em}
+p{margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #f5b84a;outline-offset:2px;border-radius:8px}
+.progress{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;background:linear-gradient(90deg,#7c3aed,#2f6fe4,#22c55e);transition:width .1s}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:40;background:#fff;box-shadow:0 2px 14px rgba(20,30,70,.07)}
+.nav-in{max-width:1100px;margin:0 auto;padding:0 24px;height:66px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none;color:var(--navy);font-weight:800;font-size:22px;letter-spacing:.01em;justify-self:start}
+.logo svg{width:30px;height:30px}
+.links{display:flex;gap:34px}
+.links a{text-decoration:none;font-weight:500;font-size:15px;color:var(--ink);padding:6px 2px;border-bottom:2px solid transparent}
+.links a:hover{color:var(--navy)}
+.links a[aria-current="page"]{color:var(--navy);border-bottom-color:var(--navy)}
+.pill-btn{justify-self:end;background:var(--navy);color:#fff;text-decoration:none;font-weight:600;font-size:15px;padding:10px 24px;border-radius:999px;transition:transform .15s,box-shadow .15s}
+.pill-btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(27,42,115,.28)}
+@media (max-width:640px){.links{gap:16px}.links a{font-size:14px}.logo span{display:none}.nav-in{padding:0 14px}.pill-btn{padding:9px 16px}}
+
+/* floating points card */
+.points{position:fixed;right:22px;top:88px;z-index:35;background:#fff;border-radius:14px;padding:10px 18px;display:flex;align-items:center;gap:8px;box-shadow:0 6px 24px rgba(20,30,70,.13);text-decoration:none;font-variant-numeric:tabular-nums}
+.points svg{width:22px;height:22px}
+.points b{font-size:22px;font-weight:700;color:var(--orange)}
+.points span{font-size:13px;color:var(--muted)}
+@media (max-width:1180px){.points{right:12px;top:76px;padding:7px 12px}.points b{font-size:17px}}
+
+main{max-width:700px;margin:0 auto;padding:40px 20px 100px}
+main.wide{max-width:760px}
+
+/* home */
+.hero h1{font-size:clamp(34px,6vw,50px);font-weight:800;color:var(--navy);letter-spacing:-.025em;line-height:1.1}
+.hero p{margin-top:12px;color:var(--muted);font-size:18px;max-width:52ch}
+.hero .go{display:inline-block;margin-top:20px;background:var(--navy);color:#fff;text-decoration:none;font-weight:600;padding:12px 26px;border-radius:999px}
+.stats3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px}
+.stat3{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fff}
+.stat3 b{display:block;font-size:26px;font-weight:700;color:var(--navy);font-variant-numeric:tabular-nums}
+.stat3 span{font-size:13px;color:var(--muted)}
+.sec-title{margin:40px 0 14px;font-size:20px;font-weight:700}
+.pcards{display:grid;gap:12px}
+.pcard{display:flex;gap:14px;align-items:center;border:1px solid var(--line);border-radius:14px;padding:16px 18px;text-decoration:none;background:#fff;transition:border-color .15s,box-shadow .15s}
+.pcard:hover{border-color:var(--blue);box-shadow:0 6px 20px rgba(47,111,228,.12)}
+.pcard h3{font-size:17px;font-weight:700}
+.pcard p{font-size:14px;color:var(--muted)}
+.pcard .meter{height:6px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px;max-width:320px}
+.pcard .meter i{display:block;height:100%;background:var(--blue);border-radius:4px}
+.pcard .arr{margin-left:auto;color:var(--muted);font-size:20px}
+
+/* lessons list (phase blocks) */
+.phase{margin-bottom:38px}
+.phase-h{display:flex;align-items:center;gap:14px;margin-bottom:4px}
+.num{width:36px;height:36px;border-radius:10px;background:var(--blue);color:#fff;display:grid;place-items:center;font-weight:700;font-size:17px}
+.phase-h h2{font-size:22px;font-weight:700}
+.phase-sub{color:var(--muted);font-size:15px;margin:0 0 16px 50px}
+.lesson-row{display:block;text-decoration:none;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:12px;transition:border-color .15s,box-shadow .15s}
+.lesson-row:hover{border-color:var(--blue);box-shadow:0 6px 20px rgba(47,111,228,.12)}
+.lr-top{display:flex;align-items:center;gap:12px}
+.lr-top .id{font-weight:700;font-size:15px;color:var(--navy);width:30px}
+.lr-top h3{font-size:17px;font-weight:600;flex:1}
+.mins{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:13px;border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.mins svg{width:13px;height:13px}
+.go-arrow{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);display:grid;place-items:center;color:var(--muted);font-size:14px}
+.lesson-row:hover .go-arrow{background:var(--navy);color:#fff;border-color:var(--navy)}
+.lesson-row p{color:var(--muted);font-size:15px;margin:6px 0 10px 42px}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin-left:42px}
+.tag{font-size:12px;font-weight:600;padding:2px 10px;border-radius:999px}
+.t-quiz{background:#e5e9ff;color:#3b4bb8}.t-sim{background:#dcf5e6;color:#15803d}.t-scen{background:#ffecd6;color:#b45309}
+.done-badge{display:inline-flex;align-items:center;gap:5px;color:var(--green);font-size:13px;font-weight:600}
+.done-badge svg{width:15px;height:15px}
+
+/* lesson page */
+.crumb{display:inline-flex;align-items:center;gap:6px;color:var(--muted);text-decoration:none;font-size:14px;margin-bottom:18px}
+.crumb:hover{color:var(--navy)}
+.crumb svg{width:16px;height:16px}
+.eyebrow{font-size:13px;font-weight:600;color:var(--blue);letter-spacing:.04em;text-transform:uppercase}
+.l-head h1{font-size:clamp(30px,5vw,40px);font-weight:800;color:var(--navy);margin:6px 0 10px;letter-spacing:-.02em}
+.l-head p{color:var(--muted);font-size:18px}
+.body-sec{margin-top:26px}
+.body-sec h3{font-size:20px;font-weight:700;margin-bottom:6px}
+.body-sec p{color:#374151}
+.body-sec ul{margin:6px 0 0;padding-left:20px;display:grid;gap:6px;color:#374151}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+@media (max-width:640px){.cards3{grid-template-columns:1fr}}
+.info{border:1px solid var(--line);border-radius:12px;padding:14px 16px;background:#fff;box-shadow:0 2px 8px rgba(20,30,70,.04)}
+.info h4{margin:0 0 4px;font-size:15px;font-weight:700;color:var(--purple)}
+.info p{font-size:14px;line-height:1.5;color:#374151}
+.info em{display:block;margin-top:8px;font-size:13px;color:var(--muted)}
+
+/* quiz + scenario */
+.qcard{margin-top:28px;border:2px solid var(--blue);border-radius:16px;padding:24px 26px;background:linear-gradient(135deg,#eef5ff,#dce9ff);position:relative;overflow:hidden}
+.qcard::after{content:"";position:absolute;right:-30px;top:-30px;width:130px;height:130px;border-radius:50%;background:radial-gradient(circle,rgba(47,111,228,.2),transparent 70%);pointer-events:none}
+.qcard.scen{border-color:#f0a23a;background:linear-gradient(135deg,#fff7ea,#ffe9c7)}
+.qcard.scen::after{background:radial-gradient(circle,rgba(240,138,0,.2),transparent 70%)}
+.qhead{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.qicon{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#2563eb,#1d4ed8);display:grid;place-items:center;flex:none}
+.scen .qicon{background:linear-gradient(135deg,#f59e0b,#d97706)}
+.qicon svg{width:22px;height:22px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.qhead h3{font-size:18px;font-weight:700;color:#1d2f8f}
+.scen .qhead h3{color:#92400e}
+.award{margin-left:auto;font-size:13px;font-weight:600;color:var(--muted)}
+.qtext{font-weight:600;margin-bottom:14px;font-size:16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;text-align:left;width:100%;background:#fff;border:1.5px solid transparent;border-radius:10px;padding:13px 14px;cursor:pointer;align-items:center;box-shadow:0 1px 4px rgba(20,30,70,.08);color:#374151;font-size:15px;line-height:1.45}
+.opt:hover:not(:disabled){border-color:#9db9f5}
+.opt .k{width:26px;height:26px;border-radius:50%;border:1.5px solid #b8c0cf;display:grid;place-items:center;flex:none;font-size:13px;font-weight:600;color:var(--muted);background:#fff}
+.opt[aria-checked="true"]{border-color:var(--blue)}
+.opt[aria-checked="true"] .k{background:var(--blue);border-color:var(--blue);color:#fff}
+.opt.right{border-color:var(--green);background:#e9f9ef;color:#14532d}
+.opt.right .k{background:var(--green);border-color:var(--green);color:#fff}
+.opt.wrong{border-color:var(--red);background:#fdeceb;color:#7f1d1d}
+.opt.wrong .k{background:var(--red);border-color:var(--red);color:#fff}
+.opt:disabled{cursor:default}
+.btn{margin-top:16px;background:var(--blue);color:#fff;border:0;border-radius:10px;padding:10px 20px;font-weight:600;cursor:pointer;text-decoration:none;display:inline-block;font-size:15px}
+.btn:disabled{background:#9dbcf3;cursor:not-allowed}
+.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.ok{background:var(--blue);cursor:default}
+.fb{margin-top:14px;padding:12px 14px;border-radius:10px;font-size:15px;line-height:1.5}
+.fb.good{background:#e4f8ec;color:#14532d;border:1px solid #9be0b8}
+.fb.bad{background:#fdeceb;color:#7f1d1d;border:1px solid #f3b4af}
+.complete{margin-top:28px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;border:1.5px solid #9be0b8;background:#e9f9ef;border-radius:14px;padding:16px 20px}
+.complete b{font-size:18px;color:#14532d}
+.complete div div{font-size:14px;color:#166534}
+.complete .btn{margin:0 0 0 auto}
+.ask-link{margin-top:24px;display:inline-flex;gap:8px;align-items:center;color:var(--navy);font-weight:600;text-decoration:none;background:none;border:0;padding:0;cursor:pointer}
+.ask-link:hover{text-decoration:underline}
+
+.toast{position:fixed;left:50%;top:150px;transform:translateX(-50%);background:linear-gradient(135deg,#ffe38a,#ffc94d);color:#4a3200;border:2px solid #e6a516;border-radius:12px;padding:12px 24px;font-weight:700;font-size:17px;z-index:80;box-shadow:0 10px 30px rgba(0,0,0,.2);animation:pop .3s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:translateX(-50%) scale(.7);opacity:0}to{transform:translateX(-50%) scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.toast{animation:none}.lesson-row,.pill-btn,.progress{transition:none}}
+
+/* watch card */
+.watch{margin-top:28px}
+.watch h3{font-size:17px;font-weight:700;margin-bottom:10px}
+.vid{display:block;text-decoration:none;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#111}
+.vid .thumb{aspect-ratio:16/8;background:linear-gradient(135deg,#7f1d1d,#dc2626 55%,#f97316);display:grid;place-items:center;position:relative;color:#fff}
+.vid .thumb strong{position:absolute;left:18px;bottom:14px;font-size:clamp(18px,4vw,28px);font-weight:800;max-width:70%;line-height:1.15;text-shadow:0 2px 10px rgba(0,0,0,.3)}
+.vid .play{width:64px;height:46px;border-radius:12px;background:rgba(0,0,0,.72);display:grid;place-items:center}
+.vid .play i{border-style:solid;border-width:9px 0 9px 15px;border-color:transparent transparent transparent #fff;margin-left:3px}
+.vid .bar{background:#0f0f0f;color:#fff;padding:10px 14px;font-size:13px;display:flex;justify-content:space-between}
+.why{margin-top:8px;font-size:14px;color:var(--muted)}
+.why b{color:var(--ink)}
+
+/* console */
+.console{--c-bg:#0c1016;--c-panel:#10151d;--c-line:#1e2633;--c-text:#e8edf5;--c-dim:#7c889c;--c-green:#22c55e;--c-amber:#f59e0b;--c-red:#ef4444;--c-blue:#38bdf8;
+  margin-top:30px;background:var(--c-bg);color:var(--c-text);border-radius:12px;border:1px solid #1a212c;overflow:hidden;box-shadow:0 10px 30px rgba(10,20,40,.18)}
+.c-head{display:flex;align-items:center;gap:14px;padding:16px 20px;border-bottom:1px solid var(--c-line)}
+.c-ico{width:34px;height:34px;border-radius:8px;background:#0f2a1c;display:grid;place-items:center;border:1px solid #17432b}
+.c-ico svg{width:18px;height:18px;stroke:var(--c-green);fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.c-head h4{margin:0;font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase}
+.c-head small{display:block;font-size:11px;color:var(--c-dim);letter-spacing:.07em;text-transform:uppercase}
+.c-dot{margin-left:auto;width:7px;height:7px;border-radius:50%;background:var(--c-green);box-shadow:0 0 8px var(--c-green)}
+.c-tabs{display:grid;grid-template-columns:repeat(3,1fr);border-bottom:1px solid var(--c-line)}
+.ctab{padding:14px 16px 12px;border-right:1px solid var(--c-line)}
+.ctab:last-child{border-right:0}
+.ct-top{display:flex;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;text-transform:uppercase;margin-bottom:9px}
+.ct-top span{color:var(--c-dim)}
+.ct-top b{font-weight:600}
+.ct-bar{height:4px;background:#05080c;border-radius:3px;overflow:hidden}
+.ct-bar i{display:block;height:100%;border-radius:3px}
+.g{color:var(--c-green)}.a{color:var(--c-amber)}.r{color:var(--c-red)}
+i.g{background:var(--c-green)}i.a{background:var(--c-amber)}i.r{background:var(--c-red)}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));border-bottom:1px solid var(--c-line)}
+.stat{padding:16px 14px;text-align:center;border-right:1px solid var(--c-line)}
+.stat:last-child{border-right:0}
+.stat span{display:block;font-family:var(--mono);font-size:10.5px;color:var(--c-dim);text-transform:uppercase;letter-spacing:.07em}
+.stat b{display:block;font-family:var(--mono);font-weight:600;font-size:clamp(17px,2.6vw,21px);margin:4px 0 2px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat small{font-family:var(--mono);font-size:11px;color:var(--c-dim)}
+.stat.good b,.stat.good small{color:var(--c-green)}.stat.warn small{color:var(--c-amber)}.stat.bad b{color:var(--c-red)}.stat.bad small{color:var(--c-red)}
+.c-ctls{padding:18px 20px 6px;display:grid;gap:18px}
+.ctl label{display:flex;justify-content:space-between;align-items:center;font-family:var(--mono);font-size:11px;color:var(--c-dim);text-transform:uppercase;letter-spacing:.07em;margin-bottom:9px}
+.ctl output{font-family:var(--mono);font-size:15px;font-weight:600;color:var(--c-blue);background:#0a0e13;border:1px solid var(--c-line);border-radius:8px;padding:4px 12px;letter-spacing:0}
+.ctl input{-webkit-appearance:none;appearance:none;width:100%;height:30px;margin:0;border-radius:4px;border:1px solid var(--c-line);background:linear-gradient(90deg,#17455f var(--p,50%),#070a0e var(--p,50%));cursor:pointer}
+.ctl input::-webkit-slider-thumb{-webkit-appearance:none;width:4px;height:34px;background:var(--c-blue);border-radius:2px;box-shadow:0 0 10px rgba(56,189,248,.8)}
+.ctl input::-moz-range-thumb{width:4px;height:34px;background:var(--c-blue);border:0;border-radius:2px;box-shadow:0 0 10px rgba(56,189,248,.8)}
+.ctl input:focus-visible{outline:2px solid var(--c-blue);outline-offset:3px}
+.chart{width:calc(100% - 40px);margin:6px 20px 0;height:auto;display:block}
+.c-note{padding:10px 20px 16px;font-size:12px;color:var(--c-dim)}
+@media (max-width:560px){.c-tabs{grid-template-columns:1fr}.ctab{border-right:0;border-bottom:1px solid var(--c-line)}.ctab:last-child{border-bottom:0}}
+
+/* mentor chat: full screen iMessage style */
+.chat-page{position:fixed;inset:0;z-index:50;background:#fff;display:flex;flex-direction:column}
+.c-top{background:#f7f7f8;border-bottom:1px solid #e3e5ea;padding:14px 20px 12px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.c-back{justify-self:start;color:#0a74e0;text-decoration:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%}
+.c-back:hover{background:#e8eef7}
+.c-back svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.c-who{display:flex;flex-direction:column;align-items:center;gap:1px}
+.avatar{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#8b5cf6,#6d28d9);color:#fff;display:grid;place-items:center;font-weight:600;font-size:18px}
+.c-who b{font-size:13px;font-weight:600;margin-top:3px}
+.c-who span{font-size:12px;color:var(--muted)}
+.c-scroll{flex:1;overflow-y:auto}
+.c-col{max-width:520px;margin:0 auto;padding:18px 20px 12px;display:flex;flex-direction:column;gap:6px}
+.c-day{text-align:center;font-size:12px;color:#9aa1ae;margin-bottom:6px}
+.bub{max-width:100%;width:fit-content;padding:9px 14px;border-radius:18px;font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.bub.bot{background:#e6e6ea;color:#0b0b0f;align-self:flex-start;border-bottom-left-radius:6px}
+.bub.me{background:#2c7cf6;color:#fff;align-self:flex-end;max-width:88%;border-bottom-right-radius:6px;margin-top:8px}
+.bub p+p,.bub ul+p,.bub p+ul{margin-top:8px}
+.bub ul{margin:0;padding-left:18px;display:grid;gap:3px}
+.bub strong{font-weight:700}
+.bub .callout{background:#d4e2f7;border-left:3px solid #2c7cf6;border-radius:6px;padding:8px 10px}
+.read{align-self:flex-end;font-size:11px;color:#9aa1ae;margin-top:-2px}
+.dots{display:inline-flex;gap:4px;padding:6px 2px}
+.dots i{width:7px;height:7px;border-radius:50%;background:#8e8e93;animation:blink 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,60%,100%{opacity:.3}30%{opacity:1}}
+@media (prefers-reduced-motion:reduce){.dots i{animation:none}}
+.chips{max-width:560px;margin:0 auto;padding:0 20px 12px;display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.chipbtn{border:1px solid #dfe2e8;background:#fff;color:#0a74e0;border-radius:999px;padding:7px 15px;font-size:13px;cursor:pointer}
+.chipbtn:hover{background:#f1f6fd;border-color:#bcd3f3}
+.composer{border-top:1px solid #e3e5ea;background:#f7f7f8;padding:12px 20px}
+.comp-in{max-width:560px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.plus{width:32px;height:32px;border-radius:50%;background:#e6e6ea;color:#6b7280;display:grid;place-items:center;font-size:20px;flex:none}
+.comp-in input{flex:1;min-width:0;border:1px solid #dcdfe5;background:#fff;color:var(--ink);border-radius:999px;padding:10px 18px;font:inherit;font-size:15px}
+.comp-in input:focus{outline:none;border-color:#9db9f5;box-shadow:0 0 0 3px rgba(47,111,228,.15)}
+.sendb{width:36px;height:36px;border-radius:50%;border:0;background:#2c7cf6;color:#fff;display:grid;place-items:center;cursor:pointer;flex:none}
+.sendb:disabled{background:#d6d9df;cursor:default}
+.sendb svg{width:17px;height:17px;fill:#fff}
+.disc{text-align:center;font-size:11.5px;color:#9aa1ae;padding:0 20px 10px;background:#f7f7f8}
+
+/* my vault */
+.v-top h1{font-size:clamp(30px,5vw,42px);font-weight:800;color:var(--navy);letter-spacing:-.02em}
+.v-top p{color:var(--muted);margin-top:6px}
+.level{margin-top:22px;border:1px solid var(--line);border-radius:16px;padding:22px;display:grid;gap:10px;background:linear-gradient(135deg,#f5f8ff,#fff)}
+.level .big{font-size:36px;font-weight:800;color:var(--navy)}
+.level .sm{color:var(--muted);font-size:14px}
+.meter-l{height:10px;background:var(--line);border-radius:6px;overflow:hidden}
+.meter-l i{display:block;height:100%;background:linear-gradient(90deg,#2f6fe4,#7c3aed);border-radius:6px}
+.doors{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:16px}
+.door{border:1px solid var(--line);border-radius:14px;padding:18px;display:grid;gap:8px;justify-items:start;background:#fff}
+.door svg{width:54px;height:54px}
+.door h3{font-size:16px;font-weight:700}
+.door.open{border-color:#9be0b8;background:#f4fcf7}
+.door small{color:var(--muted)}
+.fine{margin-top:28px;color:var(--muted);font-size:13px;max-width:64ch}
+.fine .btn{margin-top:10px;font-size:13px;padding:6px 12px}
+
+/* v3 additions */
+.t-vid{background:#fde4e4;color:#b91c1c}
+.qblock+.qblock{margin-top:26px;padding-top:22px;border-top:1px solid rgba(47,111,228,.25)}
+.qnum{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#4b63b8;margin-bottom:6px}
+.vocab,.take{margin-top:28px;border-radius:14px;padding:20px 22px}
+.vocab{border:1px solid var(--line);background:var(--soft)}
+.vocab h3,.take h3{font-size:17px;font-weight:700;margin-bottom:10px}
+.vocab dl{margin:0;display:grid;gap:10px}
+.vrow{display:grid;grid-template-columns:150px 1fr;gap:12px;align-items:baseline}
+.vrow dt{font-weight:700;color:var(--navy);font-size:15px}
+.vrow dd{margin:0;color:#374151;font-size:15px;line-height:1.5}
+@media (max-width:560px){.vrow{grid-template-columns:1fr;gap:2px}}
+.take{background:#eefaf2;border:1px solid #bfe8cd}
+.take h3{color:#14532d}
+.take ul{margin:0;padding-left:20px;display:grid;gap:6px;color:#1f3d2b}
+.embed{position:relative;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;border:1px solid var(--line)}
+.embed iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.why a{color:var(--navy);font-weight:600}
+.lifecta{display:flex;align-items:center;gap:16px;margin-top:22px;border-radius:14px;padding:18px 20px;text-decoration:none;background:#0c1016;color:#e8edf5;box-shadow:0 10px 26px rgba(10,20,40,.2);transition:transform .15s}
+.lifecta:hover{transform:translateY(-2px)}
+.lifecta h3{font-size:17px;font-weight:700}
+.lifecta p{font-size:14px;color:#9aa6ba;margin-top:2px}
+.lifecta .arr{font-size:22px;color:#38bdf8}
+.lifecta .c-ico{width:40px;height:40px;flex:none;background:#0f2a1c;border:1px solid #17432b;border-radius:10px;display:grid;place-items:center}
+.lifecta .c-ico svg{width:20px;height:20px;stroke:#22c55e;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-reduced-motion:reduce){.lifecta{transition:none}}
+.lf-event{padding:18px 20px;border-bottom:1px solid var(--c-line);background:#0e131b}
+.lf-etag{font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--c-amber);margin-bottom:6px}
+.lf-event h4{margin:0 0 4px;font-size:17px;color:var(--c-text)}
+.lf-event p{margin:0;color:var(--c-dim);font-size:14px;line-height:1.5}
+.lf-none{color:var(--c-dim)!important}
+.lf-opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.lf-opt,.seg{background:#0a0e13;color:var(--c-text);border:1px solid #2a3547;border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer;font-family:var(--font)}
+.lf-opt:hover:not(:disabled),.seg:hover{border-color:var(--c-blue)}
+.lf-opt:disabled{opacity:.4;cursor:not-allowed}
+.lf-done{margin-top:12px;padding:10px 12px;border-radius:8px;background:#0f2a1c;border:1px solid #17432b;color:#86efac;font-size:14px}
+.segs{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.seg[aria-pressed="true"]{background:#10324a;border-color:var(--c-blue);color:#bae6fd}
+.c-note.neg{color:#fca5a5}
+.lf-actions{padding:6px 20px 16px;display:flex;gap:10px}
+.lf-btn{background:var(--c-blue);color:#04121c;border:0;border-radius:10px;padding:12px 22px;font-weight:700;font-size:15px;cursor:pointer;font-family:var(--font)}
+.lf-btn:disabled{background:#1f2a3a;color:#6b7a90;cursor:not-allowed}
+.lf-log{padding:4px 20px 20px;border-top:1px solid var(--c-line)}
+.lf-log h5{margin:14px 0 6px;font-family:var(--mono);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--c-dim);font-weight:500}
+.lf-log p{margin:0 0 4px;font-size:13.5px;color:#b8c3d6;line-height:1.5}
+.lf-result{display:flex;gap:18px;align-items:flex-start}
+.grade{width:72px;height:72px;border-radius:16px;background:linear-gradient(135deg,#22c55e,#16a34a);color:#04210f;display:grid;place-items:center;font-size:40px;font-weight:800;flex:none}
+.lf-result ul{margin:8px 0 0;padding-left:18px;display:grid;gap:4px;color:#b8c3d6;font-size:14px}
+@media (max-width:560px){.lf-result{flex-direction:column}}
+.lifewrap{margin-top:28px}.lifewrap>p{margin-bottom:14px}.lf-stats .stat small,.stats .stat .sub{white-space:nowrap}.logo img{height:30px;width:auto;display:block}@media (max-width:640px){.logo img{height:24px}}
+/* Khan Academy-style theme (overrides) */
+:root{--navy:#0b2149;--blue:#1865f2;--blue-soft:#e8f0fe;--green:#00a60e;--purple:#9059ff;--orange:#ff9a1f;--ink:#21242c;--muted:#626569;--line:#dbdce0;--soft:#f7f8fa;--ka-dark:#0b2149;--font:"Lato","Inter",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body{font-size:17px;line-height:1.6}
+h1,h2,h3{letter-spacing:0}
+:focus-visible{outline:3px solid #1865f2;outline-offset:2px;border-radius:4px}
+.progress{background:#00a60e;height:4px}
+.nav{box-shadow:none;border-bottom:1px solid var(--line)}
+.nav-in{max-width:1180px;grid-template-columns:auto 1fr auto;gap:36px;height:64px}
+.links{justify-self:start;gap:26px}
+.links a{font-weight:700;font-size:15px;color:var(--ink);padding:21px 2px 19px;border-bottom:3px solid transparent}
+.links a:hover{color:var(--blue)}
+.links a[aria-current="page"]{color:var(--blue);border-bottom-color:var(--blue)}
+.pill-btn{background:var(--blue);border-radius:4px;font-weight:700;padding:10px 20px}
+.pill-btn:hover{transform:none;box-shadow:none;background:#0f4fc4}
+.points{border:1px solid var(--line);box-shadow:none;border-radius:999px;padding:6px 14px;top:78px}
+.points b{font-size:18px;color:#c75a00}
+main{max-width:720px;padding:32px 20px 100px}
+/* hero: course-banner style */
+.hero{background:var(--ka-dark);color:#fff;border-radius:8px;padding:40px 34px 38px;position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#1865f2 0,rgba(24,101,242,.0) 70%);opacity:.8}
+.hero::before{content:"";position:absolute;right:46px;bottom:-34px;width:150px;height:150px;border-radius:50%;border:26px solid #00a60e;opacity:.9}
+.hero h1{color:#fff;font-weight:900;font-size:clamp(34px,6vw,48px);position:relative;z-index:1}
+.hero p{color:#c3cde0;position:relative;z-index:1;font-size:18px}
+.hero .go{background:#00a60e;color:#fff;border-radius:4px;font-weight:700;position:relative;z-index:1;padding:12px 24px}
+.hero .go:hover{background:#008a0b}
+.stats3{gap:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-top:20px}
+.stat3{border:0;border-radius:0;border-right:1px solid var(--line);padding:14px 18px}
+.stat3:last-child{border-right:0}
+.stat3 b{color:var(--ink);font-weight:900}
+.sec-title{font-weight:900;font-size:22px;margin-top:34px}
+.pcard,.lesson-row,.info{border:1px solid var(--line);border-radius:8px;box-shadow:none}
+.pcard{border-left:6px solid var(--blue)}
+.pcard:nth-child(2){border-left-color:var(--purple)}
+.pcard:nth-child(3){border-left-color:var(--green)}
+.pcard:hover,.lesson-row:hover{border-color:var(--blue);box-shadow:none;background:#fbfcff}
+.pcard h3{font-weight:700}
+.pcard .num{border-radius:50%}
+.pcard .meter,.pcard .meter i{border-radius:0}
+.pcard .meter{height:8px;background:#e5e6e8}
+.pcard .meter i{background:var(--green)}
+.num{border-radius:50%;background:var(--blue);font-weight:900}
+.phase-h h2{font-weight:900}
+.phase:nth-of-type(2) .num{background:var(--purple)}
+.phase:nth-of-type(3) .num{background:var(--green)}
+.lesson-row{border-left:6px solid var(--blue);padding:14px 18px}
+.phase:nth-of-type(2) .lesson-row{border-left-color:var(--purple)}
+.phase:nth-of-type(3) .lesson-row{border-left-color:var(--green)}
+.lr-top h3{font-weight:700}
+.lr-top .id{color:var(--muted)}
+.mins{border:0;padding:0;color:var(--muted)}
+.go-arrow{border-radius:50%}
+.lesson-row:hover .go-arrow{background:var(--blue);border-color:var(--blue)}
+.tag{border-radius:4px;font-weight:700}
+.t-quiz{background:#e8f0fe;color:#1252c9}.t-sim{background:#e3f6e5;color:#00780a}.t-scen{background:#fff0d9;color:#a35a00}.t-vid{background:#fdeaea;color:#b3261e}
+.done-badge{color:#00780a;background:#e3f6e5;border-radius:4px;padding:2px 8px;font-weight:700}
+.eyebrow{color:var(--muted);letter-spacing:.06em;font-weight:700}
+.l-head h1{color:var(--ink);font-weight:900;font-size:clamp(30px,5vw,38px)}
+.l-head{padding-bottom:16px;border-bottom:1px solid var(--line)}
+.l-head p{font-size:18px}
+.body-sec h3{font-weight:900;font-size:21px}
+.body-sec p,.body-sec ul{color:#21242c}
+/* exercise card, like Khan's practice */
+.qcard{background:#fff;border:1px solid var(--line);border-top:6px solid var(--blue);border-radius:8px;box-shadow:0 2px 0 rgba(33,36,44,.06)}
+.qcard::after{display:none}
+.qcard.scen{background:#fff;border-top-color:var(--orange)}
+.qicon{border-radius:50%;background:var(--blue)}
+.scen .qicon{background:var(--orange)}
+.qhead h3{color:var(--ink);font-weight:900}
+.scen .qhead h3{color:var(--ink)}
+.award{background:#fff4d6;color:#7a4a00;padding:3px 10px;border-radius:999px;font-weight:700}
+.qnum{color:var(--muted)}
+.qtext{font-weight:700;font-size:17px}
+.opt{border:1px solid #b8bcc2;border-radius:8px;box-shadow:none;padding:12px 14px;background:#fff}
+.opt:hover:not(:disabled){border-color:var(--blue);background:#f4f8ff}
+.opt .k{border:2px solid #626569;color:#626569;font-weight:700}
+.opt[aria-checked="true"]{border:2px solid var(--blue);background:#e8f0fe;padding:11px 13px}
+.opt.right{border:2px solid var(--green);background:#e3f6e5;padding:11px 13px}
+.opt.wrong{border:2px solid #d92916;background:#fdeceb;padding:11px 13px}
+.btn{background:var(--blue);border-radius:4px;font-weight:700;padding:11px 22px;box-shadow:none}
+.btn:hover:not(:disabled){background:#0f4fc4}
+.btn:disabled{background:#e5e6e8;color:#888d93}
+.btn.ok{background:var(--green)}
+.fb{border-radius:8px}
+.complete{border:1px solid var(--green);background:#e3f6e5;border-radius:8px}
+.vocab{border-radius:8px;background:#f7f8fa}
+.take{border-radius:8px;background:#e8f0fe;border-color:#bcd2fb}
+.take h3{color:#0b2149}.take ul{color:#0b2149}
+.vid,.embed{border-radius:8px}
+.crumb{font-weight:700}
+.toast{background:#0b2149;color:#fff;border:0;border-radius:8px;box-shadow:0 8px 24px rgba(11,33,73,.35);font-weight:700}
+.stats .stat b{font-weight:700}
+</style>
+</head>
+<body>
+<div class="progress" id="prog" aria-hidden="true"></div>
+<header class="nav" id="nav">
+  <div class="nav-in">
+    <a class="logo" href="#home" aria-label="Project Compound home"><img src="data:image/png;base64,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" alt="Compound" width="700" height="116"></a>
+    <nav class="links" aria-label="Main">
+      <a href="#home" data-nav="home">Home</a>
+      <a href="#lessons" data-nav="lessons">Lessons</a>
+      <a href="#vault" data-nav="vault">My Vault</a>
+    </nav>
+    <a class="pill-btn" href="#mentor">Vault AI</a>
+  </div>
+</header>
+<a class="points" id="pcard" href="#vault" aria-label="Your points"><svg viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="sg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#ffd84d"/><stop offset="1" stop-color="#f5a300"/></linearGradient></defs><path fill="url(#sg)" stroke="#e29a00" stroke-width=".8" stroke-linejoin="round" d="M12 2l2.9 6.3 6.9.7-5.2 4.6 1.5 6.8L12 17l-6.1 3.4 1.5-6.8L2.2 9l6.9-.7z"/></svg><b id="pts">0</b><span>points</span></a>
+<main id="app"></main>
+
+<script>
+"use strict";
+/* ---------- helpers ---------- */
+const el=(tag,props={},...kids)=>{const e=document.createElement(tag);for(const[k,v]of Object.entries(props)){if(k==='class')e.className=v;else if(k==='text')e.textContent=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(v!==false&&v!=null)e.setAttribute(k,v===true?'':v)}for(const k of kids.flat()){if(k==null)continue;e.append(k.nodeType?k:document.createTextNode(k))}return e};
+const usd=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0}).format(n);
+const SVGNS='http://www.w3.org/2000/svg';
+const svg=(tag,attrs={},...kids)=>{const e=document.createElementNS(SVGNS,tag);for(const[k,v]of Object.entries(attrs))e.setAttribute(k,v);kids.forEach(k=>e.append(k));return e};
+const icon=(d)=>{const s=svg('svg',{viewBox:'0 0 24 24',fill:'none',stroke:'currentColor','stroke-width':'2','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'});s.append(svg('path',{d}));return s};
+const CHECK='M5 12l5 5 9-10', CLOCK='M12 7v5l3 2M21 12a9 9 0 11-18 0 9 9 0 0118 0z', BACK='M15 6l-6 6 6 6';
+const glyph=(d)=>icon(d);
+const Q_ICON='M9 9a3 3 0 115 2c-1 .8-2 1.2-2 3M12 18h.01', S_ICON='M4 17l6-6 4 4 6-8M16 7h4v4';
+
+/* ---------- progress ---------- */
+let S={q:{},s:{},life:0};
+try{const r=JSON.parse(localStorage.getItem('vaultai-progress-v2')||'null');if(r&&r.q&&r.s)S=Object.assign({life:0},r)}catch(e){}
+const save=()=>{try{localStorage.setItem('vaultai-progress-v2',JSON.stringify(S))}catch(e){}};
+const nq=l=>l.quiz.length;
+const isDone=l=>!!(l.quiz.every((_,i)=>S.q[l.id+':'+i])&&S.s[l.id]);
+const lessonPts=l=>nq(l)*10+15;
+const points=()=>Object.keys(S.q).length*10+Object.keys(S.s).length*15+(S.life?25:0);
+const updatePts=()=>{document.getElementById('pts').textContent=points()};
+function toast(msg){const t=el('div',{class:'toast',role:'status',text:msg});document.body.append(t);setTimeout(()=>t.remove(),2600)}
+
+/* ---------- curriculum ---------- */
+const PHASES=[
+ {n:1,title:'Phase 1: Money Foundations',sub:'Spending, budgeting, banking, earning, and saving. The habits everything else rests on.'},
+ {n:2,title:'Phase 2: Credit and Debt',sub:'Borrow on purpose, build a score that works for you, and know what debt really costs.'},
+ {n:3,title:'Phase 3: Grow and Protect',sub:'Let time work for you, understand your paycheck, and keep what you earn safe.'}
+];
+const LESSONS=[
+{id:'1.1',phase:1,title:'Your Money Mindset',mins:35,blurb:'Needs, wants, spending triggers, and the habit that makes saving automatic.',vid:'ULmynkMo5TI',vidTitle:'Money Mindset for Teens',
+ body:[
+  {h:'Money is a tool, not a score',p:['Every dollar you earn has three jobs: cover your needs, pay for your wants, and build your future. People who feel in control of money decide that split on purpose instead of finding out at the end of the month.']},
+  {h:'Your money story',p:['Everyone grows up with beliefs about money, picked up from family, friends, and social media. Some help ("save a little every week") and some hurt ("you only live once, so spend it"). Noticing your beliefs is the first step to choosing your habits on purpose.']},
+  {h:'Needs, wants, and the gray area',ul:['Needs are what you cannot function without: food, housing, transport to work or school, a basic phone plan.','Wants make life nicer: takeout, subscriptions, new shoes, concert tickets.','The gray area is real. A phone plan is a need. The newest phone is a want.']},
+  {h:'Spending triggers',ul:['Stress or boredom: shopping to feel better.','Social pressure: not wanting to miss out when friends spend.','Sales and countdown timers designed to rush you.','Seeing influencers show off purchases all day.'],p:['A simple defense is the 24-hour rule: wait a day before any non-essential purchase over about $20. Many wants disappear overnight.']},
+  {h:'Pay yourself first',p:['Move a set amount into savings the moment money arrives, before you spend any of it. Saving "whatever is left" rarely works because there is rarely anything left.']}],
+ body2:[{h:'Spend on what you love',p:['Pick the two or three things that really matter to you and spend generously there. Cut the rest without guilt. Someone who loves live music might spend on tickets and skip daily takeout. The goal is not to spend less on everything. It is to stop spending on things you do not care about.']}],
+ vocab:[['Income','Money you earn or receive, such as wages, tips, or gifts.'],['Opportunity cost','What you give up when you pick one choice over another.'],['Delayed gratification','Waiting for a bigger reward instead of taking a smaller one now.']],
+ take:['Decide your money split on purpose, before the month starts.','Notice what triggers your spending and add a 24-hour pause.','Pay yourself first so saving is automatic, not leftover.'],
+ quiz:[{q:'What does "pay yourself first" mean?',o:['Spend on wants before paying bills','Move money into savings as soon as you get paid','Borrow money from your own account','Keep all your cash at home'],a:1,why:'Saving first turns it into a habit instead of a leftover.'},
+  {q:'You see a $60 jacket you want, but it was not in your plan. What does the 24-hour rule suggest?',o:['Buy it now before it sells out','Wait a day, then decide if you still want it','Put it on a credit card','Ask friends to vote'],a:1,why:'Waiting breaks the urgency and filters out impulse buys.'}],
+ scen:{setup:'You get $200 for your birthday. You want a $60 concert ticket and you have no savings yet. What do you do?',o:[
+  {t:'Spend all $200 on the concert and new clothes.',ok:false,fb:'Fun now, but you would have nothing set aside if your phone breaks next week.'},
+  {t:'Save $60 first, buy the ticket, and keep the rest as flexible spending money.',ok:true,fb:'You paid yourself first and still got the thing you wanted. That balance is what makes a plan last.'},
+  {t:'Save every cent and skip the concert.',ok:false,fb:'Safe, but a plan with zero fun tends to collapse. A small planned treat keeps you consistent.'}]}},
+{id:'1.2',phase:1,title:'Smart Spending',mins:40,blurb:'Beat impulse buys, compare prices, and spot the tricks built to make you spend.',sim:'subs',vid:'aRcXutXvfmM',vidTitle:'Financial Literacy: Needs and Wants',
+ body:[
+  {h:'Every purchase has a real price',p:['The price tag is only part of the cost. The rest is what you could have done with that money instead. Spending $80 on shoes means not putting $80 toward a goal, and that trade is called opportunity cost.']},
+  {h:'Compare before you buy',ul:['Check the unit price (cost per ounce, per item, per use) instead of the sticker price.','Compare at least three sellers, and look at the total after tax and shipping.','Ask whether used, refurbished, or a store brand does the same job.','Wait for a planned sale on things you were going to buy anyway.']},
+  {h:'Tricks built to make you spend',ul:['Countdown timers and "only 2 left" banners create fake urgency.','Free shipping minimums nudge you to add items you did not want.','"Buy now, pay later" splits a price into pieces, which makes it feel smaller and makes overspending easier.','Free trials that quietly turn into monthly charges.']},
+  {h:'Subscriptions add up quietly',p:['A $9 plan feels tiny, but five of them cost $540 a year. Review your subscriptions every few months and cancel anything you did not use in the last 30 days. Use the console below to see your own numbers.']}],
+ body2:[{h:'Spend with a plan, not a mood',p:['Keep a "wants list" of things you would like. Add price and date. When you reach the date and still want it, buy it from your wants budget. This keeps your wants happy without wrecking your plan.']}],
+ vocab:[['Impulse buy','An unplanned purchase made on emotion, usually fast.'],['Unit price','The cost per single unit, used to compare different sizes fairly.'],['Subscription','A repeating charge, usually monthly or yearly, for ongoing access.']],
+ take:['The real cost of a purchase includes what you give up.','Compare unit prices and total costs, not sticker prices.','Review subscriptions regularly. Small charges add up to big ones.'],
+ quiz:[{q:'What is opportunity cost?',o:['The sales tax on a purchase','What you give up when you choose one option over another','The fee a store charges for returns','The interest on a loan'],a:1,why:'Spending on one thing means not spending that money on something else.'},
+  {q:'Five streaming and app subscriptions cost $9 each per month. About how much is that per year?',o:['$45','$108','$540','$900'],a:2,why:'5 x $9 = $45 a month, and $45 x 12 = $540.'}],
+ scen:{setup:'A shopping app shows a $120 jacket with a countdown timer that says the sale ends in 10 minutes. You like it, but it was not in your plan.',o:[
+  {t:'Buy it right now so you do not miss out.',ok:false,fb:'The timer is designed to stop you from thinking. Sales like this come back often.'},
+  {t:'Close the app, add it to your wants list, and decide after 24 hours.',ok:true,fb:'You took away the pressure. If you still want it tomorrow and it fits your wants budget, you can buy it calmly.'},
+  {t:'Use buy now, pay later so the price feels smaller.',ok:false,fb:'Splitting the cost does not make it cheaper, and missed payments can add fees.'}]}},
+{id:'1.3',phase:1,title:'Budgeting That Works',mins:45,blurb:'The 50/30/20 split, tracking, and how to adjust a budget to your real life.',sim:'budget',vid:'OZQQMYfaBT4',vidTitle:'The 50-30-20 Rule: Budgeting for Needs, Wants, and Savings',
+ body:[
+  {h:'A budget is a plan, not a punishment',p:['A budget simply tells your money where to go before it disappears. It gives you permission to spend on wants without guilt, because that spending is already in the plan.']},
+  {h:'The 50/30/20 starting point',ul:['50% to needs','30% to wants','20% to savings and paying down debt','It is a starting line, not a law. If rent takes 60% of your pay, shrink wants first and keep saving something.']},
+  {h:'Track before you tweak',p:['For one month, write down everything you spend, in an app or a notes file. Most people find two or three categories quietly eating the budget. Group spending into needs, wants, and savings, then compare to your targets.']},
+  {h:'Common budgeting methods'}],
+ cards:[['📊 50/30/20','Split take-home pay into needs, wants, and savings.','Best for: your first budget'],['✉️ Envelope','Give each category its own pot. When a pot is empty, you stop.','Best for: overspending'],['🧮 Zero-based','Give every dollar a job until income minus plans equals zero.','Best for: tight budgets']],
+ body2:[
+  {h:'Irregular income',p:['If your pay changes week to week (tips, babysitting, gigs), build your budget from your lowest typical month. When you earn more, send the extra straight to savings or goals instead of raising your spending.']},
+  {h:'Review monthly',p:['Spend ten minutes at the end of each month. What went over? What went under? Adjust next month. A budget that never changes is usually a budget nobody uses.']}],
+ vocab:[['Take-home pay','Your pay after taxes and deductions. Also called net pay.'],['Fixed expense','A cost that stays the same each month, like a phone plan.'],['Variable expense','A cost that changes, like food or entertainment.']],
+ take:['Start with 50/30/20, then adjust to your situation.','Track a full month of spending before judging your habits.','Budget from your lowest typical income, and save the extra.'],
+ quiz:[{q:'On $2,000 a month, how much does the 50/30/20 rule send to savings and debt?',o:['$200','$400','$600','$1,000'],a:1,why:'20% of $2,000 is $400.'},
+  {q:'Your income changes every week. What is a smart way to budget?',o:['Budget from your highest week','Budget from your lowest typical month and save the extra','Skip budgeting','Spend first, then see what is left'],a:1,why:'Planning around your low month keeps you safe, and extra money becomes a bonus for savings.'}],
+ scen:{setup:'Your wants budget is $240 and you have spent $230 by the 12th. A friend invites you to dinner for $35.',o:[
+  {t:'Put it on a credit card and sort it out later.',ok:false,fb:'"Later" usually means interest. It also teaches the budget can be ignored.'},
+  {t:'Suggest a cheaper plan, or skip another want this month to cover it.',ok:true,fb:'You kept the total the same and still showed up. That is budgeting working as designed.'},
+  {t:'Pull $35 out of savings.',ok:false,fb:'Raiding savings turns into a habit. If you ever do it, make it a one-time swap and replace it right away.'}]}},
+{id:'1.4',phase:1,title:'Banking Basics',mins:40,blurb:'Checking, savings, debit cards, fees, and how to keep your money insured.',sim:'grow-bank',vid:'guAaA1-CxT4',vidTitle:'What is a Bank Account? Checking and Savings for Beginners',
+ body:[
+  {h:'Why use a bank at all',p:['A bank or credit union keeps your money safe, makes it easy to receive pay by direct deposit, and lets you pay without carrying cash. Money in your pocket can be lost or stolen. Money in an insured account is protected.']},
+  {h:'Checking versus savings',ul:['Checking is for money you will spend soon. It comes with a debit card, checks, and easy transfers.','Savings is for money you want to keep. It usually earns interest and may limit how often you can withdraw.','Most people use both: checking for spending, savings for goals and emergencies.']},
+  {h:'How your money is protected',p:['In the United States, the FDIC insures deposits at banks, and the NCUA does the same at credit unions, up to $250,000 per depositor, per institution, per ownership category. If the institution fails, your insured money is covered.']},
+  {h:'Fees to watch for',ul:['Monthly maintenance fees, which many accounts waive with direct deposit or a minimum balance.','Overdraft fees, which can cost around $30 or more each time at some banks.','Out-of-network ATM fees.','Check the fee schedule before you open an account, and ask for one with no monthly fee.']},
+  {h:'Debit cards and safety',p:['A debit card pulls money straight from your checking account. Check your balance often, turn on text alerts, and report a lost card right away. Never share your PIN or one-time codes with anyone.']}],
+ cards:[['🧾 Checking','Everyday spending, debit card, bill pay.','Best for: money you will use soon'],['🐷 Savings','Earns interest, discourages spending.','Best for: goals and emergencies'],['🤝 Credit union','Member-owned, often lower fees and better rates.','Best for: low-fee accounts']],
+ body2:[{h:'Interest and APY',p:['APY, or annual percentage yield, tells you how much a savings account pays in a year after compounding. A higher APY means more growth. Try the console below to compare 0.5% and 4% on the same savings.']}],
+ vocab:[['FDIC','The agency that insures bank deposits up to $250,000 per depositor, per institution.'],['Overdraft','Spending more than you have in checking, which can trigger a fee.'],['APY','Annual percentage yield, the yearly growth rate of a savings account including compounding.']],
+ take:['Use checking for spending and savings for goals.','Choose an insured bank or credit union with low fees.','Set up alerts and check your balance so you avoid overdrafts.'],
+ quiz:[{q:'What does the FDIC do?',o:['Sets your credit score','Insures bank deposits up to the legal limit','Lends money to students','Collects income taxes'],a:1,why:'FDIC insurance protects deposits if a bank fails.'},
+  {q:'Which account is best for money you plan to spend this month?',o:['A long-term CD','Checking','A retirement account','A brokerage account'],a:1,why:'Checking is built for easy access and everyday spending.'}],
+ scen:{setup:'Your checking balance is $40 and a $55 streaming and phone bill is about to be charged automatically.',o:[
+  {t:'Ignore it and hope the bank approves it.',ok:false,fb:'The charge could overdraft your account and add a fee on top of the bill.'},
+  {t:'Transfer money from savings to checking before the charge hits.',ok:true,fb:'You covered the bill and avoided a fee. Then adjust your budget so checking has a buffer next month.'},
+  {t:'Close your checking account.',ok:false,fb:'The bill will still try to charge, and you would lose a tool you need.'}]}},
+{id:'1.5',phase:1,title:'Earning Income',mins:40,blurb:'First jobs, side income, and what you actually keep from what you earn.',sim:'hustle',vid:'RgZ_pirtL80',vidTitle:'8 Side Hustles Teens Can Start This Summer',
+ body:[
+  {h:'Where income comes from',ul:['Wages: you are paid for your time, hourly or by salary.','Self-employment: you sell a service or product, such as lawn care or tutoring.','Gifts and allowance: helpful, but not something you can count on.','Investments: earnings from money you already have. This comes later.']},
+  {h:'Employee or self-employed',p:['An employee has taxes taken out of each paycheck by the employer. A self-employed person gets paid in full but has to set money aside for taxes. In general, if you earn $400 or more from self-employment in a year you may owe self-employment tax and need to file a return. Ask a parent or tax professional to check your situation.']},
+  {h:'Think in hourly rate',p:['The pay that matters is your real hourly rate after costs. A $15 an hour job with a $5 commute cost per shift pays less than it looks. A side gig with supplies and fees can pay less per hour than a regular job. Compare opportunities by profit per hour.']},
+  {h:'Start small, grow skills',ul:['Pick something you already do well: tutoring, pet care, design, editing, lawn care.','Charge fairly and show up reliably. Repeat customers are worth more than one big job.','Keep simple records of money in and money out.','Reinvest a little into tools or skills that raise your rate.']},
+  {h:'Use the console',p:['Try the side hustle calculator below. Change your rate, hours, and costs to see profit and what you take home after setting money aside for taxes.']}],
+ body2:[{h:'Money is not the only payoff',p:['A first job also teaches reliability, teamwork, and how to handle customers. Those skills raise your future pay more than almost any single paycheck.']}],
+ vocab:[['Gross income','Total money earned before taxes or costs.'],['Net income','What is left after taxes and costs.'],['Self-employment','Working for yourself instead of an employer.']],
+ take:['Compare opportunities by profit per hour, not by headline pay.','Self-employed income means you set aside money for taxes.','Reliable work builds skills that raise future income.'],
+ quiz:[{q:'You earn $400 mowing lawns and spent $60 on gas and supplies. What is your profit before taxes?',o:['$460','$400','$340','$60'],a:2,why:'Profit is income minus costs: $400 - $60 = $340.'},
+  {q:'Why should self-employed workers set money aside from each payment?',o:['To pay for taxes later','Because banks require it','To pay customers back','Because it lowers their rate'],a:0,why:'No employer withholds tax for you, so you need to set money aside yourself.'}],
+ scen:{setup:'You are offered a babysitting gig for $15 an hour, but it needs a 30-minute drive each way that costs $6 in gas per trip. The job is only 2 hours.',o:[
+  {t:'Take it. $30 is $30.',ok:false,fb:'Gas costs $12 round trip and the drive takes an hour, so your real pay per hour is much lower than $15.'},
+  {t:'Work out profit per hour including travel time and gas before deciding, or ask for a longer shift.',ok:true,fb:'Your real profit is $18 for about 3 hours, or about $6 an hour. A longer shift or closer gig would pay better.'},
+  {t:'Refuse all small jobs forever.',ok:false,fb:'Small jobs can be great. The point is to check the real numbers each time.'}]}},
+{id:'1.6',phase:1,title:'Saving and Emergency Funds',mins:40,blurb:'Build a cushion so surprises do not become debt.',sim:'grow-save',vid:'GpQwvHndPMs',vidTitle:'How Much Emergency Fund Do You Really Need?',
+ body:[
+  {h:'Why an emergency fund',p:['A cracked phone screen, a car repair, a lost shift. Without cash set aside, surprises land on credit cards that often charge 20% or more.']},
+  {h:'How much',ul:['Starter goal: $500 to $1,000.','Full goal: three to six months of essential expenses.','Keep it separate from your everyday spending money.']},
+  {h:'Where to keep it',p:['A savings account at an FDIC-insured bank or an NCUA-insured credit union. Coverage is up to $250,000 per depositor, per institution. Compare your options:']}],
+ cards:[['🏦 Savings account','Easy access, earns interest, insured.','Best for: emergency fund'],['📅 CD','Lock money for a set term at a fixed rate. Early withdrawal costs a penalty.','Best for: goals with a date'],['💵 Money market','Savings-like, with some check-writing perks. Rates vary.','Best for: larger balances']],
+ body2:[
+  {h:'Make it automatic',p:['Set up an automatic transfer to savings on payday. Even $20 a week becomes $1,040 in a year, before any interest. Automatic beats willpower every time.']},
+  {h:'Goals beyond emergencies',p:['Once your emergency fund is started, add separate savings goals: a car, a laptop, a trip. Give each goal a target amount and a date. Dividing the target by the number of months tells you what to save each month.']}],
+ vocab:[['Emergency fund','Cash set aside for unexpected, necessary costs.'],['Liquidity','How quickly you can turn money into cash without losing value.'],['Sinking fund','Money saved in advance for a planned future cost.']],
+ take:['Start with $500 to $1,000, then build toward 3 to 6 months of needs.','Keep emergency money insured, separate, and easy to reach.','Automate saving so it happens before you can spend it.'],
+ quiz:[{q:'Where should an emergency fund live?',o:['In individual stocks','In a separate insured savings account','In your checking account with spending money','In cryptocurrency'],a:1,why:'Insured, separate, and easy to reach is the whole job description.'},
+  {q:'You want a $600 laptop in 6 months. How much should you save each month?',o:['$50','$100','$150','$600'],a:1,why:'$600 divided by 6 months is $100 per month.'}],
+ scen:{setup:'Your laptop dies right before finals. The repair is $180. Your emergency fund holds $400.',o:[
+  {t:'Use the emergency fund, then rebuild it over the next few paychecks.',ok:true,fb:'This is exactly what the fund is for. Schoolwork is a need, and you avoided card interest.'},
+  {t:'Put it on a credit card so the fund stays untouched.',ok:false,fb:'Then the fund is just sitting there while you pay interest. Use it, then refill it.'},
+  {t:'Skip the repair and borrow a friend’s laptop for months.',ok:false,fb:'School is a need. Delaying the fix puts your grades at risk to protect a balance.'}]}},
+{id:'2.1',phase:2,title:'How Credit Scores Work',mins:40,blurb:'The five factors behind your number, and the one you control most.',sim:'util',vid:'W_ZL1KED52Q',vidTitle:'How Credit Scores Work, Explained Simply',
+ body:[
+  {h:'What a score is',p:['A three-digit number, usually 300 to 850, that tells lenders how likely you are to repay. A better score can mean lower interest on loans, easier apartment approvals, and sometimes cheaper insurance.']},
+  {h:'The five factors (FICO weights)',ul:['Payment history, about 35%: paying on time.','Amounts owed, about 30%: how much of your limit you use.','Length of credit history, about 15%.','New credit, about 10%.','Credit mix, about 10%.']},
+  {h:'Utilization',p:['Utilization is your balance divided by your limit. Staying under 30% is a common guideline, and under 10% is stronger. Try the console below.']},
+  {h:'What is on your credit report',ul:['Your accounts: cards, loans, and when you opened them.','Your payment history, including any late payments.','Hard inquiries, which appear when you apply for new credit.','Public records, such as some collections.']},
+  {h:'What is not in your score',p:['Your income, savings, age, and where you live are not part of your credit score. Checking your own score does not hurt it. That check is called a soft inquiry.']}],
+ body2:[{h:'Why a good score saves real money',p:['On a $20,000 loan, a lower score can mean a rate several points higher. That can add thousands of dollars in interest over the life of the loan. A good score is a discount you earn by paying on time.']}],
+ vocab:[['Credit report','A record of your borrowing and repayment history.'],['Utilization','The share of your available credit that you are using.'],['Hard inquiry','A lender check when you apply for credit, which can lower your score slightly for a short time.']],
+ take:['Paying on time matters most, then keeping balances low.','Checking your own score never hurts it.','A strong score saves real money on loans.'],
+ quiz:[{q:'Which factor has the biggest weight in a FICO score?',o:['Payment history','Credit mix','Number of cards you own','Your income'],a:0,why:'Paying on time is about 35% of the score. Income is not part of it.'},
+  {q:'Does checking your own credit score lower it?',o:['Yes, by about 50 points','Yes, but only on weekends','No, a soft inquiry does not hurt your score','Only if you check twice'],a:2,why:'Checking your own score is a soft inquiry and does not affect it.'}],
+ scen:{setup:'You have a card with a $1,000 limit and a $700 balance. Your statement closes in three days.',o:[
+  {t:'Pay it down below $300 before the statement closes.',ok:true,fb:'That brings utilization under 30% at the moment it gets reported. Pay the rest on time too.'},
+  {t:'Open three new cards to spread the spending around.',ok:false,fb:'New credit is about 10% of your score, and more cards make overspending easier.'},
+  {t:'Close the card to start fresh.',ok:false,fb:'Closing cuts your available credit, which can push utilization up, and it can shorten your history over time.'}]}},
+{id:'2.2',phase:2,title:'Credit Cards and Interest',mins:45,blurb:'How interest works, why minimums are a trap, and how to use a card safely.',sim:'payoff',vid:'g_H6KVVuC7M',vidTitle:'How Credit Card Interest Actually Works',
+ body:[
+  {h:'APR',p:['Annual percentage rate is the yearly cost of carrying a balance. Many cards charge 20% or more. If you pay the full statement balance every month, you typically pay no interest at all.']},
+  {h:'Know your card types'}],
+ cards:[['💳 Debit card','Spends money you already have. No interest, but it does not build credit.','Best for: everyday spending'],['🧾 Credit card','Borrow now, pay later. Builds credit when paid on time.','Best for: building credit'],['🔒 Secured card','Your deposit becomes your limit. Easier to qualify for.','Best for: first-time credit']],
+ body2:[
+  {h:'How interest builds',p:['Card issuers turn your APR into a daily rate and add interest to your balance. Unpaid interest then earns interest too. That compounding is why a card balance can grow even when you stop spending.']},
+  {h:'The minimum payment trap',p:['Minimums are set low so the debt lasts a long time. Move the payment slider below and watch the months and the interest change.']},
+  {h:'Grace period',p:['If you pay your full statement balance by the due date, most cards charge no interest on new purchases. Carrying a balance usually ends that grace period.']},
+  {h:'Habits that work',ul:['Turn on autopay for at least the minimum so you are never late.','Pay the full balance whenever you can.','Treat a credit card like a debit card: only spend money you already have.']}],
+ vocab:[['APR','Annual percentage rate. The yearly cost of borrowing on a card.'],['Minimum payment','The smallest amount you must pay each month to stay in good standing.'],['Grace period','Time between a statement and its due date when new purchases do not accrue interest if you paid in full.']],
+ take:['Pay the full statement balance and you avoid interest.','Minimum payments stretch debt out for years.','Use autopay for at least the minimum to protect your score.'],
+ quiz:[{q:'You carry a balance. Which approach costs you the least overall?',o:['Paying only the minimum','Paying more than the minimum each month','Paying the minimum when you remember','Paying only the interest'],a:1,why:'Every extra dollar goes to principal, which shrinks the balance that interest is charged on.'},
+  {q:'What usually happens if you pay your full statement balance by the due date?',o:['You pay a bigger fee','You typically pay no interest on purchases','Your limit goes down','Your score drops'],a:1,why:'Paying in full during the grace period avoids interest on new purchases.'}],
+ scen:{setup:'You owe $1,500 at 24% APR and you have an extra $100 a month.',o:[
+  {t:'Keep paying the minimum and spend the extra.',ok:false,fb:'The balance barely moves while interest keeps adding up.'},
+  {t:'Add the $100 to your payment every month until the card is gone.',ok:true,fb:'Paying off a 24% balance is a guaranteed 24% return, better than any savings account.'},
+  {t:'Put the $100 in savings and ignore the card.',ok:false,fb:'Savings may earn around 4%, the card costs 24%. After a small starter emergency fund, the card comes first.'}]}},
+{id:'2.3',phase:2,title:'Building Credit Young',mins:40,blurb:'Safe ways to start a credit history, even before you have a job.',vid:'5Zw6ZeKKZRM',vidTitle:'How to Establish Credit as a Young Person',
+ body:[
+  {h:'Why start early',p:['Length of credit history is part of your score, and landlords, lenders, and sometimes employers look at it. Starting small and safely in your late teens gives you a head start.']},
+  {h:'The rules for young applicants',p:['You generally need to be 18 to sign a credit agreement on your own. Under 21, federal rules require you to show your own income or have a co-signer to get a credit card. That is why many people begin with the options below.']},
+  {h:'Safe ways to begin',ul:['Become an authorized user on a parent or guardian’s card, if their issuer reports it to the credit bureaus.','Open a secured card, where your deposit becomes your limit.','Try a credit-builder loan from a credit union, where payments are saved for you and reported.','Keep a bank account in good standing, which makes later approvals easier.']},
+  {h:'The three habits that build a score',ul:['Pay every bill on time, every time. Set up autopay.','Keep balances low, ideally under 30% of your limit.','Do not open lots of accounts at once.']},
+  {h:'Check your reports',p:['You can get free credit reports from each of the three bureaus (Equifax, Experian, and TransUnion) at AnnualCreditReport.com. Look for accounts you do not recognize, since those can be a sign of identity theft.']}],
+ cards:[['👪 Authorized user','Piggyback on an adult’s account history, if the issuer reports it.','Best for: under 18'],['🔒 Secured card','Deposit becomes your limit. Pay in full each month.','Best for: first card'],['🏦 Credit-builder loan','Payments are held for you and reported to bureaus.','Best for: no income yet']],
+ body2:[{h:'What to avoid',ul:['Carrying a balance to "build credit." You do not need to pay interest to build a score.','Co-signing for friends. If they miss payments, you are responsible.','Maxing out a new card, which hurts utilization right away.']}],
+ vocab:[['Authorized user','Someone added to another person’s card who can use it but is not responsible for the debt in most cases.'],['Secured card','A credit card backed by a cash deposit you make up front.'],['Co-signer','A person who agrees to repay a loan if you do not.']],
+ take:['You can start building credit safely before or at 18.','On-time payments and low balances matter most.','You never need to carry a balance to build credit.'],
+ quiz:[{q:'Do you need to carry a balance and pay interest to build credit?',o:['Yes, interest builds the score','No, paying on time and keeping balances low is enough','Only for the first year','Yes, but only on debit cards'],a:1,why:'Paying the full balance on time builds credit without any interest.'},
+  {q:'What is a secured credit card?',o:['A card with no limit','A card backed by a cash deposit you make up front','A card only for employees','A debit card with a PIN'],a:1,why:'Your deposit becomes your credit limit, which lowers the lender’s risk.'}],
+ scen:{setup:'A friend asks you to co-sign on their car loan because they cannot qualify alone. They promise they will always pay on time.',o:[
+  {t:'Sign it. They are a good friend.',ok:false,fb:'If they miss a payment, the lender can come to you and your credit takes the hit.'},
+  {t:'Politely decline, and offer to help them find another option like a larger down payment.',ok:true,fb:'Co-signing makes you legally responsible for the whole loan. Helping in other ways protects both the friendship and your credit.'},
+  {t:'Sign it, but keep it a secret from your parents.',ok:false,fb:'Hiding it does not change the risk, and the debt would still appear on your report.'}]}},
+{id:'2.4',phase:2,title:'Loans and Student Debt',mins:45,blurb:'Principal, rate, term, and the real price of borrowing for school.',sim:'loan',vid:'--DV1w4IEgs',vidTitle:'Federal vs. Private Student Loans',
+ body:[
+  {h:'Principal, rate, term',p:['Principal is what you borrow. The interest rate is the price. The term is how long you take to repay. A longer term lowers the monthly payment but raises the total interest.']},
+  {h:'Student loans',ul:['Federal loans usually have fixed rates and protections such as income-driven repayment.','Subsidized federal loans do not charge interest while an eligible undergraduate is in school at least half-time.','Private loans vary a lot and offer fewer protections.','Use grants and scholarships first, then federal loans, and borrow only what you need.']},
+  {h:'Apply for free money first',p:['Complete the FAFSA, the Free Application for Federal Student Aid, every year you are in school. It unlocks federal grants, work-study, and federal loans. Also apply for scholarships, since every dollar of free money is a dollar you do not borrow.']},
+  {h:'Fixed versus variable rates',p:['A fixed rate stays the same for the life of the loan. A variable rate can change over time, so your payment can rise. Variable rates may start lower, but you carry the risk.']},
+  {h:'Total cost',p:['Use the console below and compare a 5 year term with a 10 year term at the same rate.']}],
+ body2:[{h:'Questions to ask before you borrow',ul:['What will my total repayment be, not just the monthly payment?','What income do I realistically expect after I finish?','Is there a cheaper path, such as community college first or in-state tuition?','Can I get a grant, scholarship, or work-study instead?']}],
+ vocab:[['Principal','The amount you borrow.'],['Subsidized loan','A federal loan where the government pays interest while you are in school.'],['Origination fee','A fee a lender may take from the loan amount up front.']],
+ take:['Look at total cost, not only the monthly payment.','Use free money and federal loans before private loans.','Borrow only what you need.'],
+ quiz:[{q:'What happens when you stretch the same loan over a longer term?',o:['Higher monthly payment, less total interest','Lower monthly payment, more total interest','Nothing changes','The principal shrinks faster'],a:1,why:'Smaller payments spread over more months mean more months of interest.'},
+  {q:'Which should you complete before borrowing for college?',o:['A private loan application','The FAFSA','A credit card application','A car loan'],a:1,why:'The FAFSA opens federal grants, work-study, and federal loans.'}],
+ scen:{setup:'You need to borrow $6,000 for school. One offer is a federal loan with a fixed rate. Another is a private loan with a slightly lower variable rate.',o:[
+  {t:'Take the federal loan with the fixed rate.',ok:true,fb:'A fixed rate cannot rise on you, and federal loans come with repayment protections.'},
+  {t:'Take the private loan because it is cheaper today.',ok:false,fb:'A variable rate can climb, and the savings today may disappear. Private loans also have fewer protections.'},
+  {t:'Borrow the maximum offered, just in case.',ok:false,fb:'Every extra dollar borrowed is a dollar plus interest to repay. Borrow what you need.'}]}},
+{id:'3.1',phase:3,title:'Compound Interest',mins:40,blurb:'Interest on interest, and why starting early beats starting big.',sim:'grow',vid:'MCBMoOl4Lxw',vidTitle:'Compound Interest Explained',
+ body:[
+  {h:'Interest on interest',p:['Compounding means your earnings start earning too. Year one you earn on your deposits. Year ten you earn on your deposits plus all the earnings so far.']},
+  {h:'Simple versus compound',p:['Simple interest is paid only on your original amount. Compound interest is paid on your original amount plus earlier interest. Over short periods they look similar. Over decades, compounding pulls far ahead.']},
+  {h:'Time beats amount',p:['Starting early matters more than starting big. In the console below, keep the monthly amount the same and compare 20 years with 30 years.']},
+  {h:'The rule of 72',p:['Divide 72 by the annual return to estimate years to double your money. At 6%, that is about 12 years. Returns are never guaranteed, so treat any number in the simulator as an example.']},
+  {h:'Compounding works against you too',p:['The same math makes credit card debt grow fast. A 24% card balance can double in about three years if you stop paying it. Compounding is a force. Make sure it is working for you, not against you.']}],
+ body2:[{h:'Make it a habit',p:['Compounding rewards consistency. A small monthly deposit that never stops will usually beat a big deposit made once and forgotten. Automate it, and let time do the heavy lifting.']}],
+ vocab:[['Compounding','Earning returns on both your original money and your past returns.'],['Rule of 72','A shortcut: 72 divided by your rate estimates years to double.'],['Time horizon','How long you plan to keep money invested.']],
+ take:['Compounding rewards time, so start early even if small.','Use the rule of 72 for quick estimates.','Compounding also makes high-interest debt grow fast.'],
+ quiz:[{q:'Using the rule of 72, about how long does it take money to double at 8% a year?',o:['4 years','9 years','12 years','18 years'],a:1,why:'72 divided by 8 is 9.'},
+  {q:'Which is true about compound interest?',o:['It is paid only on your first deposit','It earns on your deposit plus past interest','It only applies to loans','It never works against you'],a:1,why:'Compounding adds earlier interest to the base. It applies to debt as well as savings.'}],
+ scen:{setup:'You can start investing $50 a month now, or wait until you can invest a big lump sum.',o:[
+  {t:'Start now with $50 and raise it as your income grows.',ok:true,fb:'Time is the one input you cannot buy back later. A small start keeps compounding.'},
+  {t:'Wait until I have a big chunk to invest.',ok:false,fb:'Waiting means giving up years of growth. There is no minimum amount of money that makes starting worthwhile.'},
+  {t:'Wait until I am earning a lot more.',ok:false,fb:'Income rises slowly and spending rises fast. Starting small builds the habit before the money shows up.'}]}},
+{id:'3.2',phase:3,title:'Investing Basics',mins:45,blurb:'Stocks, bonds, index funds, risk, and how to start with a parent or guardian.',sim:'grow-invest',vid:'mIOEMLAc-bo',vidTitle:'Index Funds and ETFs Explained',
+ body:[
+  {h:'Stocks, bonds, funds'}],
+ cards:[['📈 Stocks','A small ownership share of one company. Prices can swing a lot.','Example: shares of a single business'],['🏛️ Bonds','Loans to a government or company that pay interest. Usually steadier.','Example: government bonds'],['🧺 Index funds','Hundreds of stocks in one fund, usually with low fees.','Example: S&P 500 index funds']],
+ body2:[
+  {h:'Risk and reward',p:['Higher potential returns come with bigger swings. A stock fund can drop 20% or more in a bad year and recover over time. Your time horizon matters: money you need within about five years generally does not belong in stocks.']},
+  {h:'Diversification',p:['Spreading money across many companies is called diversification. If one company fails, it hurts less when it is a tiny slice of a broad fund. An index fund does this for you automatically.']},
+  {h:'Fees matter',p:['Funds charge an expense ratio, a yearly percentage taken from your balance. A 1% fee on a long investment can eat a big share of your growth. Many broad index funds charge a small fraction of that.']},
+  {h:'Dollar-cost averaging',p:['Investing the same amount on a schedule, such as $50 every month, means you buy more shares when prices are low and fewer when they are high. It also removes the pressure of trying to time the market.']},
+  {h:'Accounts',p:['You generally need to be 18 to open your own brokerage account, but a custodial account lets an adult open one for you. Ask a parent or guardian to help you set it up.']}],
+ vocab:[['Diversification','Spreading money across many investments to reduce risk.'],['Expense ratio','The yearly fee a fund charges, as a percentage of your balance.'],['Index fund','A fund that tracks a market index like the S&P 500.']],
+ take:['Broad index funds give instant diversification at low cost.','Match investments to your time horizon.','Keep fees low and invest on a regular schedule.'],
+ quiz:[{q:'Why do many beginners choose broad index funds?',o:['They guarantee returns','Instant diversification at low cost','They never lose value','Only professionals can buy them'],a:1,why:'One fund spreads your money across many companies, and fees are usually low. Nothing guarantees returns.'},
+  {q:'You will need money for a down payment in two years. Where does it belong?',o:['All in one stock','A stable, insured place like savings','A friend’s startup','Cryptocurrency'],a:1,why:'Short-term money should avoid big swings. Stocks can drop right when you need cash.'}],
+ scen:{setup:'A friend swears a tiny stock will 10x by next month and wants you to put your whole savings in.',o:[
+  {t:'Put everything in before it takes off.',ok:false,fb:'Hype with a deadline is a classic warning sign. You could lose all of it.'},
+  {t:'Pass, build a diversified base first, and never invest money you will need soon.',ok:true,fb:'Boring and steady beats a gamble with your emergency money.'},
+  {t:'Borrow money from family to invest even more.',ok:false,fb:'Investing borrowed money doubles the risk. If it drops, you still owe everything.'}]}},
+{id:'3.3',phase:3,title:'Retirement and the Roth IRA',mins:40,blurb:'Why retirement money is worth starting at 16, and how a custodial Roth works.',sim:'grow-roth',vid:'KTTqyQ8DKQg',vidTitle:'Custodial Roth IRA for Teens Explained',
+ body:[
+  {h:'Why think about retirement now',p:['Retirement is decades away, which is exactly why it is powerful. Money invested at 16 has 40 or more years to compound. Waiting ten years to start can cut the final amount by roughly half or more.']},
+  {h:'What a Roth IRA is',p:['A Roth IRA is an investment account with a tax benefit. You put in money you already paid tax on, and the growth can come out tax-free in retirement if you follow the rules.']},
+  {h:'The rules in plain words',ul:['You need earned income, meaning money from a job or self-employment.','You can only contribute up to what you earned, or the yearly IRS limit, whichever is lower. Check the current limit each year.','Minors can have a custodial Roth IRA run by a parent or guardian.','You can take out your contributions at any time, but taking out earnings early usually comes with taxes and penalties.']},
+  {h:'Employer retirement plans',p:['Many employers offer a retirement plan such as a 401(k). Some match part of what you put in. A match is part of your pay, so if one is offered, contributing enough to get it is usually a smart first step.']},
+  {h:'Use the console',p:['Try the Roth console below. Notice how much of the final balance comes from growth, not deposits, when you start early.']}],
+ body2:[{h:'Talk it through with an adult',p:['Opening any investment account needs a parent or guardian for teens. Bring your income records, since earned income is what makes a Roth possible.']}],
+ vocab:[['Earned income','Money from working, such as wages or self-employment.'],['Roth IRA','A retirement account where qualified withdrawals can be tax-free.'],['Employer match','Money an employer adds to your retirement account when you contribute.']],
+ take:['Starting retirement savings early gives compounding decades to work.','A Roth IRA requires earned income.','If an employer match is offered, it is free money worth capturing.'],
+ quiz:[{q:'What do you need to contribute to a Roth IRA?',o:['A college degree','Earned income','A credit score of 800','A stock portfolio'],a:1,why:'You can only contribute up to what you earned, up to the IRS yearly limit.'},
+  {q:'What is an employer match?',o:['A free lunch program','Money an employer adds when you contribute to a retirement plan','A tax the employer charges','A penalty fee'],a:1,why:'It is extra compensation that boosts your retirement savings.'}],
+ scen:{setup:'You earned $2,400 at your summer job and want to start investing. A relative says you should wait until you are 30 because retirement is far away.',o:[
+  {t:'Wait until 30. There is plenty of time.',ok:false,fb:'Waiting 14 years gives up the most powerful years of compounding.'},
+  {t:'Talk with a parent about opening a custodial Roth IRA and start with a portion of your earnings.',ok:true,fb:'You have earned income, which qualifies you, and time is on your side. Keep some cash aside for near-term needs too.'},
+  {t:'Put all $2,400 into a single stock.',ok:false,fb:'Retirement investing works best with diversification, not one bet.'}]}},
+{id:'3.4',phase:3,title:'Taxes and Your Paycheck',mins:40,blurb:'Gross vs. net pay, the W-4, and what happens at tax time.',sim:'paycheck',vid:'Ws2-_pDgwvM',vidTitle:'How to Read a Paycheck: Gross vs. Net Pay',
+ body:[
+  {h:'Your first paycheck',p:['Gross pay is what you earn. Net pay is what lands in your account after taxes (federal income tax, Social Security, Medicare, and maybe state tax). You fill out a W-4 so your employer withholds the right amount, and at year end you file a return that may bring a refund.']},
+  {h:'What comes out of a paycheck',ul:['Federal income tax withholding, based on your W-4.','Social Security and Medicare, together called FICA, which is 7.65% of your pay for employees.','State and local taxes, where they exist.','Optional deductions such as health insurance or a retirement plan.']},
+  {h:'Key tax forms',ul:['W-4: you fill it out when you start a job so your employer withholds the right amount.','W-2: your employer sends it in January showing what you earned and what was withheld.','1099: used when you are paid as a contractor rather than an employee.','1040: the main federal tax return.']},
+  {h:'Do teens have to file',p:['It depends on how much you earned, whether it was from a job or self-employment, and whether anyone can claim you as a dependent. Many teens with small wages owe no federal income tax and may get withholding back as a refund by filing. Ask a parent or a tax professional before you claim exempt on a W-4.']},
+  {h:'Use the console',p:['Try the paycheck console below. Change the hourly wage, hours, and withholding rate to see what lands in your account.']}],
+ body2:[{h:'Keep your records',p:['Save pay stubs, W-2s, and any records of self-employment income and costs. If you ever have a question, records make it simple to answer.']}],
+ vocab:[['Gross pay','Pay before taxes and deductions.'],['Withholding','Money an employer takes from each paycheck to cover income tax.'],['FICA','Payroll taxes for Social Security and Medicare.']],
+ take:['Net pay is always smaller than gross pay. Budget from net.','Know your W-4, W-2, and 1099.','Ask a parent or tax professional about your filing situation.'],
+ quiz:[{q:'What is net pay?',o:['Pay before taxes','Pay after taxes and deductions','A bonus','Overtime'],a:1,why:'Net pay is what actually hits your account, so budget from it.'},
+  {q:'Which form do you fill out when you start a job so your employer withholds the right tax?',o:['W-2','W-4','1099','1040'],a:1,why:'The W-4 tells your employer how much federal income tax to withhold.'}],
+ scen:{setup:'Your first paycheck is $380 for 40 hours at $12 an hour, but you expected $480. You are confused and a little upset.',o:[
+  {t:'Assume your employer made a mistake and quit.',ok:false,fb:'Check the pay stub first. Taxes and deductions explain the gap in most cases.'},
+  {t:'Read the pay stub, find each deduction, and ask your employer or a parent if anything looks wrong.',ok:true,fb:'Gross is $480 before deductions. The stub shows where the rest went, and you can confirm it matches your W-4.'},
+  {t:'Ignore the stub and keep spending like it was $480.',ok:false,fb:'Budget from net pay, not gross, or you will run short each month.'}]}},
+{id:'3.5',phase:3,title:'Scams, Identity, and Insurance',mins:45,blurb:'Spot scams before they work, protect your identity, and understand insurance basics.',vid:'dlraDY4c5-Q',vidTitle:'Protecting Yourself Against Identity Theft',
+ body:[
+  {h:'Scams use pressure',p:['Almost every scam tries to make you act fast, stay quiet, and skip checking. Slowing down is your strongest defense.']},
+  {h:'Scam red flags',ul:['Pressure to act right now.','Payment by gift card, wire transfer, or crypto.','A "job" that sends you a check and asks you to send money back.','Anyone asking for a one-time code or your password.']},
+  {h:'Scams aimed at young people',ul:['Fake job offers that send a check and ask you to return part of it.','Messages from "support" asking you to log in through a link.','Game or social accounts "for sale" that take your money and disappear.','Payment apps: money sent to a stranger is very hard to get back.']},
+  {h:'Protect yourself',ul:['Use a unique password for each account, plus two-factor authentication.','Check your bank statements monthly.','You can freeze your credit for free at each of the three credit bureaus.','Never share your Social Security number unless you know exactly who needs it and why.']},
+  {h:'If something goes wrong',p:['Tell a trusted adult right away, contact your bank, change passwords, and report scams to the Federal Trade Commission at ReportFraud.ftc.gov. The faster you act, the more you can often protect.']}],
+ cards:[['💰 Premium','What you pay for coverage, monthly or yearly.','Example: $120 a month'],['🧾 Deductible','What you pay before insurance pays.','Example: $500 deductible'],['🛡️ Coverage','What the policy will pay for, and how much.','Example: up to $50,000']],
+ body2:[
+  {h:'Insurance in one idea',p:['Insurance trades a small, predictable cost (the premium) for protection from a huge, unpredictable one. You hope never to use it, but it keeps one bad event from becoming financial disaster.']},
+  {h:'Types you will meet',ul:['Health: often covered on a parent’s plan until age 26 in the United States.','Auto: required in most states if you drive.','Renters: usually inexpensive and covers your belongings and some liability.','Higher deductible usually means a lower premium, but a bigger bill if you make a claim.']}],
+ vocab:[['Phishing','Fake messages that try to trick you into giving up passwords or money.'],['Two-factor authentication','A second proof, like a code, in addition to your password.'],['Premium','The regular payment you make to keep insurance active.']],
+ take:['Scams rely on urgency. Pause and verify through a trusted channel.','Freeze your credit and use strong, unique passwords.','Insurance protects you from rare, expensive events.'],
+ quiz:[{q:'Which of these is a classic scam red flag?',o:['Paying a bill in your bank’s app','A caller demanding payment in gift cards','Paying by card at a store you know','Splitting a bill with a friend in an app'],a:1,why:'Legitimate businesses and agencies do not demand gift cards.'},
+  {q:'What is an insurance deductible?',o:['The monthly price of the policy','What you pay before insurance starts paying','A tax on your claim','The maximum payout'],a:1,why:'A higher deductible usually lowers the premium but raises your out-of-pocket cost on a claim.'}],
+ scen:{setup:'A text says your bank account is locked and includes a link to log in.',o:[
+  {t:'Tap the link and log in quickly.',ok:false,fb:'That is how phishing steals logins. The page can look exactly like your bank.'},
+  {t:'Ignore the link, then open the bank’s app or call the number on your card.',ok:true,fb:'You went to the real source yourself. If the account is fine, it was a scam.'},
+  {t:'Reply STOP to make the texts go away.',ok:false,fb:'Replying tells the sender your number is active, which can bring more messages.'}]}}
+];
+const MAXPTS=LESSONS.reduce((a,l)=>a+lessonPts(l),0)+25;
+const LEVELS=[[0,'Rookie'],[Math.round(MAXPTS*.2),'Budgeter'],[Math.round(MAXPTS*.45),'Credit Smart'],[Math.round(MAXPTS*.7),'Investor'],[Math.round(MAXPTS*.92),'Vault Keeper']];
+const levelOf=p=>{let i=0;LEVELS.forEach((l,k)=>{if(p>=l[0])i=k});return i};
+const lessonById=id=>LESSONS.find(l=>l.id===id);
+const hashOf=l=>'lesson-'+l.id.replace('.','-');
+const lessonFromHash=h=>LESSONS.find(l=>hashOf(l)===h);
+
+/* ---------- console pieces ---------- */
+function slider(id,label,min,max,step,val,fmt,onchange){
+  const out=el('output',{for:id});const inp=el('input',{type:'range',id,min,max,step,value:val});
+  const upd=()=>{out.textContent=fmt(+inp.value);inp.style.setProperty('--p',((+inp.value-min)/(max-min)*100)+'%')};
+  inp.addEventListener('input',()=>{upd();onchange(+inp.value)});upd();
+  const n=el('div',{class:'ctl'},el('label',{for:id},el('span',{text:label}),out),inp);n._inp=inp;n._upd=upd;return n;
+}
+const stat=(label,val,cls,small)=>el('div',{class:'stat '+(cls||'')},el('span',{text:label}),el('b',{text:val}),small?el('small',{text:(cls==='good'?'▲ ':cls==='bad'?'▼ ':'')+small}):null);
+const tab=(label,status,cls,pct)=>el('div',{class:'ctab'},el('div',{class:'ct-top'},el('span',{text:label}),el('b',{class:cls,text:status})),el('div',{class:'ct-bar'},el('i',{class:cls,style:`width:${Math.max(4,Math.min(100,pct))}%`})));
+const CONSOLE_ICON='M3 17l6-6 4 4 8-8M15 7h6v6';
+function consoleBox(title,sub,tabsEl,statsEl,...rest){
+  return el('section',{class:'console','aria-label':title},
+    el('div',{class:'c-head'},el('div',{class:'c-ico'},glyph(CONSOLE_ICON)),el('div',{},el('h4',{text:title}),el('small',{text:sub})),el('span',{class:'c-dot','aria-hidden':'true'})),
+    tabsEl,statsEl,...rest);
+}
+const band=(v,good,ok,hi=true)=>hi?(v>=good?'g':v>=ok?'a':'r'):(v<=good?'g':v<=ok?'a':'r');
+
+function simBudget(){
+  let inc=3000,needs=50,wants=30;
+  const tabs=el('div',{class:'c-tabs'}),stats=el('div',{class:'stats'});
+  const draw=()=>{
+    const sv=100-needs-wants,sc=sv>=20?'good':sv>=10?'warn':'bad';
+    tabs.replaceChildren(
+      tab('Needs',needs<=50?'On track':needs<=60?'Tight':'High',band(needs,50,60,false),needs),
+      tab('Wants',wants<=30?'On track':wants<=40?'Tight':'High',band(wants,30,40,false),wants*100/60),
+      tab('Savings',sv>=20?'Strong':sv>=10?'Low':'Very low',band(sv,20,10),sv*100/40));
+    stats.replaceChildren(stat('Needs',usd(inc*needs/100),'',needs+'% of pay'),stat('Wants',usd(inc*wants/100),'',wants+'% of pay'),stat('Saved / month',usd(inc*sv/100),sc,sv+'% rate'),stat('Saved / year',usd(inc*sv/100*12),sc,'on this plan'));
+  };
+  const wantsS=slider('b-wants','Wants share',0,80,1,wants,v=>v+'%',v=>{wants=v;draw()});
+  const needsS=slider('b-needs','Needs share',20,90,1,needs,v=>v+'%',v=>{needs=v;if(needs+wants>100){wants=100-needs;wantsS._inp.value=wants;wantsS._upd()}draw()});
+  const incS=slider('b-inc','Monthly take-home',500,8000,100,inc,usd,v=>{inc=v;draw()});
+  draw();
+  return consoleBox('Budget console','Monthly planner',tabs,stats,el('div',{class:'c-ctls'},incS,needsS,wantsS),el('p',{class:'c-note'},'Savings share is whatever is left after needs and wants. Take-home means pay after taxes.'));
+}
+
+function simGrow(p={}){
+  let c=p.c??100,r=p.r??7,y=p.y??20,s0=p.s??500;
+  const tabs=el('div',{class:'c-tabs'}),chartBox=el('div'),stats=el('div',{class:'stats'});
+  const calc=()=>{const pts=[s0];let b=s0;for(let m=1;m<=y*12;m++){b=b*(1+r/1200)+c;if(m%12===0)pts.push(b)}return pts};
+  const draw=()=>{
+    const pts=calc(),final=pts[pts.length-1],contrib=s0+c*12*y,gain=final-contrib;
+    tabs.replaceChildren(
+      tab('Time horizon',y>=20?'Strong':y>=10?'Okay':'Short',band(y,20,10),y/40*100),
+      tab('Saving habit',c>=200?'Strong':c>=50?'Okay':'Low',band(c,200,50),c/500*100),
+      tab('Return guess',r<=7?'Realistic':r<=9?'Optimistic':'Aggressive',band(r,7,9,false),r/12*100));
+    const W=600,H=200,L=8,R=8,T=26,B=26,max=Math.max(final,1);
+    const X=i=>L+(W-L-R)*i/y,Y=v=>T+(H-T-B)*(1-v/max);
+    const line=a=>a.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
+    const cArr=pts.map((_,i)=>s0+c*12*i);
+    const g=svg('svg',{class:'chart',viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':`Growth chart. After ${y} years: ${usd(final)} balance on ${usd(contrib)} contributed.`});
+    [0,.5,1].forEach(f=>g.append(svg('line',{x1:L,x2:W-R,y1:Y(max*f),y2:Y(max*f),stroke:'#1e2633','stroke-width':1})));
+    g.append(svg('path',{d:line(pts)+` L${X(y)} ${Y(0)} L${X(0)} ${Y(0)} Z`,fill:'#38bdf8','fill-opacity':.14}));
+    g.append(svg('path',{d:line(cArr),fill:'none',stroke:'#7c889c','stroke-width':2,'stroke-dasharray':'5 4'}));
+    g.append(svg('path',{d:line(pts),fill:'none',stroke:'#38bdf8','stroke-width':3}));
+    g.append(svg('circle',{cx:X(y),cy:Y(final),r:5,fill:'#22c55e'}));
+    const tx=(x,yy,t,anchor,fill)=>{const e=svg('text',{x,y:yy,'text-anchor':anchor,fill:fill||'#7c889c','font-size':12,'font-family':'JetBrains Mono, monospace'});e.textContent=t;g.append(e)};
+    tx(L,H-8,'Year 0','start');tx(W-R,H-8,'Year '+y,'end');tx(W-R-10,Y(final)-10,usd(final),'end','#22c55e');
+    tx(L,16,'Balance (solid) vs. what you put in (dashed)','start');
+    chartBox.replaceChildren(g);
+    stats.replaceChildren(stat('Final balance',usd(final),'good','example'),stat('You put in',usd(contrib)),stat('Interest earned',usd(gain),gain>0?'good':'',final?Math.round(gain/final*100)+'% of total':''),stat('Doubling time',r>0?(72/r).toFixed(1)+' yrs':'n/a','','rule of 72'));
+  };
+  const ctls=el('div',{class:'c-ctls'},
+    slider('g-c','Monthly deposit',0,1000,25,c,usd,v=>{c=v;draw()}),
+    slider('g-r','Yearly return',0,12,0.5,r,v=>v.toFixed(1)+'%',v=>{r=v;draw()}),
+    slider('g-y','Years',1,40,1,y,v=>v+' yrs',v=>{y=v;draw()}),
+    slider('g-s','Starting amount',0,5000,100,s0,usd,v=>{s0=v;draw()}));
+  draw();
+  return consoleBox(p.title||'Growth console',p.sub||'Compound interest simulator',tabs,stats,ctls,chartBox,el('p',{class:'c-note'},'Example math with monthly compounding. Real returns vary and are never guaranteed.'));
+}
+
+function simUtil(){
+  let bal=700,lim=1000;
+  const tabs=el('div',{class:'c-tabs'}),stats=el('div',{class:'stats'});
+  const draw=()=>{
+    const u=lim?bal/lim*100:0,k=band(u,10,30,false),word=u<=10?'Excellent':u<=30?'Good':'Too high';
+    tabs.replaceChildren(tab('Utilization',word,k,u),tab('Score impact',u<=30?'Positive':u<=50?'Negative':'Harmful',u<=30?'g':u<=50?'a':'r',100-Math.min(100,u)),tab('Available credit',usd(Math.max(0,lim-bal)),lim-bal>=lim*.7?'g':lim-bal>=lim*.5?'a':'r',(lim-bal)/lim*100));
+    const cls=k==='g'?'good':k==='a'?'warn':'bad';
+    stats.replaceChildren(stat('Utilization',u.toFixed(0)+'%',cls,word.toLowerCase()),stat('Safe balance',usd(lim*.3),'','30% of limit'),stat('Pay to reach 30%',usd(Math.max(0,bal-lim*.3)),'','this statement'),stat('Pay to reach 10%',usd(Math.max(0,bal-lim*.1)),'','stronger'));
+  };
+  const balS=slider('u-b','Card balance',0,5000,50,bal,usd,v=>{bal=v;draw()});
+  const limS=slider('u-l','Credit limit',500,10000,100,lim,usd,v=>{lim=v;draw()});
+  draw();
+  return consoleBox('Credit console','Utilization checker',tabs,stats,el('div',{class:'c-ctls'},balS,limS),el('p',{class:'c-note'},'Card issuers usually report your balance once a month, around your statement date.'));
+}
+
+function payoff(bal,apr,pay,minMode){
+  const i=apr/1200;let b=bal,m=0,int=0;
+  if(!minMode&&pay<=bal*i)return null;
+  while(b>0.005&&m<1200){const it=b*i;let p=minMode?Math.max(25,b*.01+it):pay;p=Math.min(p,b+it);int+=it;b=b+it-p;m++}
+  return {m,int};
+}
+const dur=m=>m>=1200?'100+ yrs':((m>=12?Math.floor(m/12)+' yr ':'')+(m%12?m%12+' mo':'')).trim()||'0 mo';
+function simPayoff(){
+  let bal=3000,apr=24,pay=100;
+  const tabs=el('div',{class:'c-tabs'}),stats=el('div',{class:'stats'});
+  const draw=()=>{
+    const mn=payoff(bal,apr,0,true),cu=payoff(bal,apr,pay,false);
+    if(!cu){
+      tabs.replaceChildren(tab('Payoff speed','Never','r',4),tab('Interest cost','Rising','r',100),tab('Payment power','Too low','r',4));
+      stats.replaceChildren(stat('Your payment','Too low','bad','below monthly interest'),stat('Minimum only',dur(mn.m),'bad',usd(mn.int)+' interest'));return;
+    }
+    const ratio=pay/(bal*apr/1200);
+    tabs.replaceChildren(
+      tab('Payoff speed',cu.m<=24?'Fast':cu.m<=60?'Steady':'Slow',band(cu.m,24,60,false),100-Math.min(96,cu.m/1.2)),
+      tab('Interest cost',cu.int/bal<.25?'Low':cu.int/bal<.6?'Medium':'High',band(cu.int/bal,.25,.6,false),Math.min(100,cu.int/bal*100)),
+      tab('Payment power',ratio>=3?'Strong':ratio>=1.5?'Okay':'Weak',band(ratio,3,1.5),ratio/4*100));
+    stats.replaceChildren(stat('Time to pay off',dur(cu.m),'good','with your payment'),stat('Interest paid',usd(cu.int),cu.int<mn.int?'good':'warn',''),stat('Minimum only',dur(mn.m),'bad',usd(mn.int)+' interest'),stat('You save',usd(Math.max(0,mn.int-cu.int)),'good','vs. minimum only'));
+  };
+  const ctls=el('div',{class:'c-ctls'},slider('p-b','Balance',500,10000,100,bal,usd,v=>{bal=v;draw()}),slider('p-a','APR',5,30,0.5,apr,v=>v.toFixed(1)+'%',v=>{apr=v;draw()}),slider('p-p','Monthly payment',25,800,5,pay,usd,v=>{pay=v;draw()}));
+  draw();
+  return consoleBox('Credit card console','Payoff simulator',tabs,stats,ctls,el('p',{class:'c-note'},'Minimum payment here is the larger of $25 or 1% of the balance plus that month’s interest. Card terms differ.'));
+}
+
+function simLoan(){
+  let amt=20000,rate=6.5,yrs=10;
+  const tabs=el('div',{class:'c-tabs'}),stats=el('div',{class:'stats'});
+  const draw=()=>{
+    const n=yrs*12,i=rate/1200,pm=i?amt*i/(1-Math.pow(1+i,-n)):amt/n,total=pm*n,ir=(total-amt)/amt;
+    tabs.replaceChildren(tab('Affordability',pm<=300?'Strong':pm<=600?'Tight':'Heavy',band(pm,300,600,false),pm/10),tab('Cost of borrowing',ir<.2?'Low':ir<.4?'Medium':'High',band(ir,.2,.4,false),ir*150),tab('Term length',yrs<=10?'Short':yrs<=15?'Long':'Very long',band(yrs,10,15,false),yrs/20*100));
+    stats.replaceChildren(stat('Monthly payment',usd(pm),'good','each month'),stat('Total interest',usd(total-amt),ir<.4?'warn':'bad',Math.round(ir*100)+'% of loan'),stat('Total repaid',usd(total)),stat('Cost per $1','$'+(total/amt).toFixed(2),'','you borrow'));
+  };
+  draw();
+  return consoleBox('Loan console','Payment calculator',tabs,stats,el('div',{class:'c-ctls'},slider('l-a','Amount borrowed',1000,60000,500,amt,usd,v=>{amt=v;draw()}),slider('l-r','Interest rate',0,15,0.1,rate,v=>v.toFixed(1)+'%',v=>{rate=v;draw()}),slider('l-y','Term',1,20,1,yrs,v=>v+' yrs',v=>{yrs=v;draw()})),el('p',{class:'c-note'},'Fixed-rate loan with equal monthly payments.'));
+}
+function simSubs(){
+  let n=5,price=9;
+  const tabs=el('div',{class:'c-tabs'}),stats=el('div',{class:'stats'});
+  const draw=()=>{
+    const mo=n*price,yr=mo*12,i=0.07/12,fv=mo*((Math.pow(1+i,60)-1)/i),share=mo/660*100;
+    tabs.replaceChildren(
+      tab('Monthly cost',mo<=30?'Light':mo<=70?'Moderate':'Heavy',band(mo,30,70,false),mo/150*100),
+      tab('Share of wants',share<=10?'Small':share<=20?'Noticeable':'Large',band(share,10,20,false),share),
+      tab('Review need',n<=3?'Low':n<=6?'Medium':'High',band(n,3,6,false),n/12*100));
+    stats.replaceChildren(stat('Per month',usd(mo),'',n+' plans'),stat('Per year',usd(yr),yr>400?'bad':'warn','adds up'),stat('Over 5 years',usd(yr*5)),stat('If invested instead',usd(fv),'good','7% example, 5 yrs'));
+  };
+  draw();
+  return consoleBox('Subscription console','Hidden cost calculator',tabs,stats,el('div',{class:'c-ctls'},slider('s-n','Number of subscriptions',0,12,1,n,v=>String(v),v=>{n=v;draw()}),slider('s-p','Average price per month',3,25,1,price,usd,v=>{price=v;draw()})),el('p',{class:'c-note'},'Share of wants uses $660 a month, which is 30% of $2,200 take-home pay. The investing figure is example math, not a promise.'));
+}
+
+function simHustle(){
+  let rate=15,hrs=8,wks=12,cost=40;
+  const tabs=el('div',{class:'c-tabs'}),stats=el('div',{class:'stats'});
+  const draw=()=>{
+    const gross=rate*hrs*wks,profit=gross-cost,tax=Math.max(0,profit)*0.2,net=profit-tax,totalHrs=hrs*wks,eff=totalHrs?net/totalHrs:0,margin=gross?profit/gross*100:0;
+    tabs.replaceChildren(
+      tab('Profit margin',margin>=85?'Strong':margin>=60?'Okay':'Thin',band(margin,85,60),margin),
+      tab('Time load',hrs<=10?'Balanced':hrs<=20?'Busy':'Heavy',band(hrs,10,20,false),hrs/30*100),
+      tab('Real hourly',eff>=12?'Strong':eff>=8?'Fair':'Low',band(eff,12,8),eff/25*100));
+    stats.replaceChildren(stat('Gross income',usd(gross),'',totalHrs+' hours'),stat('Profit',usd(profit),profit>0?'good':'bad','after costs'),stat('Set aside (20%)',usd(tax),'','for taxes'),stat('You keep',usd(net),net>0?'good':'bad','after set-aside'),stat('Real hourly','$'+eff.toFixed(2),eff>=12?'good':'warn','after everything'));
+  };
+  draw();
+  return consoleBox('Side hustle console','Profit calculator',tabs,stats,el('div',{class:'c-ctls'},slider('h-r','Your rate per hour',8,40,1,rate,usd,v=>{rate=v;draw()}),slider('h-h','Hours per week',1,30,1,hrs,v=>v+' hrs',v=>{hrs=v;draw()}),slider('h-w','Weeks of work',4,52,1,wks,v=>v+' wks',v=>{wks=v;draw()}),slider('h-c','Costs (gas, supplies, fees)',0,500,10,cost,usd,v=>{cost=v;draw()})),el('p',{class:'c-note'},'The 20% set-aside is a rule of thumb for self-employed taxes. Your real amount depends on your situation, so ask a parent or tax professional.'));
+}
+
+function simPaycheck(){
+  let wage=15,hrs=20,wh=8;
+  const tabs=el('div',{class:'c-tabs'}),stats=el('div',{class:'stats'});
+  const draw=()=>{
+    const gross=wage*hrs*2,fica=gross*0.0765,fed=gross*wh/100,net=gross-fica-fed,share=gross?net/gross*100:0;
+    tabs.replaceChildren(
+      tab('Take-home share',share>=90?'High':share>=80?'Typical':'Low',band(share,90,80),share),
+      tab('FICA (SS + Medicare)','7.65%','a',7.65*5),
+      tab('Federal withholding',wh+'%',band(wh,8,14,false),wh/20*100));
+    stats.replaceChildren(stat('Gross (2 weeks)',usd(gross),'',hrs*2+' hours'),stat('FICA',usd(fica),'','7.65%'),stat('Fed withholding',usd(fed),'',wh+'% of gross'),stat('Take-home',usd(net),'good','what you can budget'),stat('Net per hour','$'+(hrs?net/(hrs*2):0).toFixed(2),'','vs $'+wage+' gross'));
+  };
+  draw();
+  return consoleBox('Paycheck console','Gross to net calculator',tabs,stats,el('div',{class:'c-ctls'},slider('k-w','Hourly wage',8,40,1,wage,usd,v=>{wage=v;draw()}),slider('k-h','Hours per week',5,40,1,hrs,v=>v+' hrs',v=>{hrs=v;draw()}),slider('k-f','Federal withholding',0,20,1,wh,v=>v+'%',v=>{wh=v;draw()})),el('p',{class:'c-note'},'Example only. Real withholding depends on your W-4 and income, and some states add their own tax. Over the year, withholding can come back as a refund when you file.'));
+}
+
+const SIMS={budget:simBudget,grow:()=>simGrow(),'grow-save':()=>simGrow({c:50,r:4,y:5,s:200,title:'Savings console',sub:'Savings growth'}),'grow-bank':()=>simGrow({c:0,r:4,y:5,s:1000,title:'Bank console',sub:'Savings account growth'}),'grow-invest':()=>simGrow({c:100,r:7,y:25,s:0,title:'Investing console',sub:'Index fund example'}),'grow-roth':()=>simGrow({c:150,r:7,y:40,s:0,title:'Roth console',sub:'Retirement growth example'}),util:simUtil,payoff:simPayoff,loan:simLoan,subs:simSubs,hustle:simHustle,paycheck:simPaycheck};
+
+/* ---------- quiz / scenario ---------- */
+function quizBlock(l,q,qi,refresh){
+  const key=l.id+':'+qi;let sel=-1;
+  const fb=el('div',{'aria-live':'polite'});
+  const check=el('button',{class:'btn',type:'button',disabled:true,text:'Check Answer'});
+  const qid='q-'+hashOf(l)+'-'+qi;
+  const btns=q.o.map((t,i)=>el('button',{class:'opt',type:'button',role:'radio','aria-checked':'false',onclick:()=>{if(S.q[key])return;sel=i;btns.forEach((b,k)=>{b.setAttribute('aria-checked',k===i?'true':'false');b.classList.remove('wrong')});check.disabled=false;fb.replaceChildren()}},el('span',{class:'k',text:'ABCD'[i]}),el('span',{text:t})));
+  const lock=()=>{btns.forEach((b,i)=>{b.disabled=true;b.setAttribute('aria-checked','false');if(i===q.a)b.classList.add('right')});check.replaceWith(el('button',{class:'btn ok',type:'button',disabled:true,text:'✓ Correct!'}))};
+  check.addEventListener('click',()=>{
+    if(sel<0)return;
+    if(sel===q.a){S.q[key]=1;save();updatePts();lock();fb.replaceChildren(el('div',{class:'fb good',text:'✓ Correct! '+q.why}));toast('+10 points! Quiz correct!');refresh()}
+    else{btns[sel].classList.add('wrong');fb.replaceChildren(el('div',{class:'fb bad',text:'Not quite. Think it through again and pick another answer.'}))}
+  });
+  const blk=el('div',{class:'qblock'},el('div',{class:'qnum',text:`Question ${qi+1} of ${nq(l)}`}),el('p',{class:'qtext',id:qid,text:q.q}),el('div',{class:'opts',role:'radiogroup','aria-labelledby':qid},btns),check,fb);
+  if(S.q[key]){lock();fb.append(el('div',{class:'fb good',text:'✓ Correct! '+q.why}))}
+  return blk;
+}
+function quizCard(l,refresh){
+  const card=el('section',{class:'qcard','aria-label':'Quiz'},el('div',{class:'qhead'},el('div',{class:'qicon'},glyph(Q_ICON)),el('h3',{text:l.title+' Quiz'}),el('span',{class:'award',text:'+'+(nq(l)*10)+' points'})));
+  l.quiz.forEach((q,qi)=>card.append(quizBlock(l,q,qi,refresh)));
+  return card;
+}
+function scenCard(l,refresh){
+  const s=l.scen;const fb=el('div',{'aria-live':'polite'});
+  const btns=s.o.map((o,i)=>el('button',{class:'opt',type:'button',onclick:()=>{
+    if(S.s[l.id])return;
+    if(o.ok){S.s[l.id]=1;save();updatePts();btns.forEach(b=>b.disabled=true);btns[i].classList.add('right');fb.replaceChildren(el('div',{class:'fb good',text:'✓ '+o.fb}));toast('+15 points! Smart call!');refresh()}
+    else{btns[i].classList.add('wrong');fb.replaceChildren(el('div',{class:'fb bad',text:o.fb+' Try another option.'}))}
+  }},el('span',{class:'k',text:'ABC'[i]}),el('span',{text:o.t})));
+  const card=el('section',{class:'qcard scen','aria-label':'Scenario'},el('div',{class:'qhead'},el('div',{class:'qicon'},glyph(S_ICON)),el('h3',{text:'Scenario: what would you do?'}),el('span',{class:'award',text:'+15 points'})),el('p',{class:'qtext',text:s.setup}),el('div',{class:'opts'},btns),fb);
+  if(S.s[l.id]){const k=s.o.findIndex(o=>o.ok);btns.forEach(b=>b.disabled=true);btns[k].classList.add('right');fb.append(el('div',{class:'fb good',text:'✓ '+s.o[k].fb}))}
+  return card;
+}
+
+/* ---------- views ---------- */
+const app=document.getElementById('app');
+const tagsFor=l=>el('div',{class:'tags'},el('span',{class:'tag t-quiz',text:nq(l)+' Quizzes'}),l.sim?el('span',{class:'tag t-sim',text:'Console'}):null,el('span',{class:'tag t-scen',text:'Scenario'}),el('span',{class:'tag t-vid',text:'Video'}));
+const lessonRow=l=>el('a',{class:'lesson-row',href:'#'+hashOf(l)},
+  el('div',{class:'lr-top'},el('span',{class:'id',text:l.id}),el('h3',{text:l.title}),isDone(l)?el('span',{class:'done-badge'},icon(CHECK),'Mastered'):null,el('span',{class:'mins'},icon(CLOCK),l.mins+' min'),el('span',{class:'go-arrow','aria-hidden':'true',text:'→'})),
+  el('p',{text:l.blurb}),tagsFor(l));
+
+function viewHome(){
+  const doneN=LESSONS.filter(isDone).length;
+  const nextL=LESSONS.find(l=>!isDone(l))||LESSONS[0];
+  const wrap=el('div',{},
+    el('section',{class:'hero'},el('h1',{text:'Learn money by doing.'}),
+      el('p',{text:'Short lessons, real calculators, videos, and Vault AI, a mentor who answers anything. Earn points as you go and unlock the vault.'}),
+      el('a',{class:'go',href:'#'+hashOf(nextL),text:doneN?'Continue: '+nextL.title:'Start lesson 1.1'})),
+    el('div',{class:'stats3'},el('div',{class:'stat3'},el('b',{text:`${doneN}/${LESSONS.length}`}),el('span',{text:'lessons complete'})),el('div',{class:'stat3'},el('b',{text:points()}),el('span',{text:'points earned'})),el('div',{class:'stat3'},el('b',{text:LEVELS[levelOf(points())][1]}),el('span',{text:'current level'}))),
+    el('h2',{class:'sec-title',text:'Your path'}));
+  const list=el('div',{class:'pcards'});
+  PHASES.forEach(ph=>{
+    const ls=LESSONS.filter(l=>l.phase===ph.n),n=ls.filter(isDone).length;
+    list.append(el('a',{class:'pcard',href:'#lessons'},el('div',{class:'num',text:ph.n}),el('div',{style:'flex:1'},el('h3',{text:ph.title.replace(/^Phase \d: /,'')}),el('p',{text:`${ls.length} lessons · ${n} complete`}),el('div',{class:'meter'},el('i',{style:`width:${n/ls.length*100}%`}))),el('span',{class:'arr','aria-hidden':'true',text:'→'})));
+  });
+  wrap.append(list);
+  return wrap;
+}
+
+function viewLessons(){
+  const wrap=el('div',{});
+  PHASES.forEach(ph=>{
+    const sec=el('section',{class:'phase'},el('div',{class:'phase-h'},el('div',{class:'num',text:ph.n}),el('h2',{text:ph.title})),el('p',{class:'phase-sub',text:ph.sub}));
+    LESSONS.filter(l=>l.phase===ph.n).forEach(l=>sec.append(lessonRow(l)));
+    wrap.append(sec);
+  });
+  return wrap;
+}
+
+const bodySec=b=>{const s=el('section',{class:'body-sec'},el('h3',{text:b.h}));(b.p||[]).forEach(t=>s.append(el('p',{text:t})));if(b.ul)s.append(el('ul',{},b.ul.map(t=>el('li',{text:t}))));return s};
+const CAN_EMBED=!(window.claude&&window.claude.use)&&/^https?:$/.test(location.protocol);
+function watchCard(l){
+  const url='https://www.youtube.com/watch?v='+l.vid;
+  const sec=el('section',{class:'watch'},el('h3',{text:'Watch: '+l.vidTitle}));
+  if(CAN_EMBED){
+    sec.append(el('div',{class:'embed'},el('iframe',{src:'https://www.youtube-nocookie.com/embed/'+l.vid+'?rel=0',title:l.vidTitle,loading:'lazy',allow:'autoplay; accelerometer; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share',allowfullscreen:true,referrerpolicy:'strict-origin-when-cross-origin'})));
+    sec.append(el('p',{class:'why'},el('b',{text:'Why watch this: '}),'hearing it explained a second way helps the ideas stick. ',el('a',{href:url,target:'_blank',rel:'noopener',text:'Video not playing? Open it on YouTube ↗'})));
+  }else{
+    sec.append(el('a',{class:'vid',href:url,target:'_blank',rel:'noopener'},el('div',{class:'thumb'},el('div',{class:'play','aria-hidden':'true'},el('i')),el('strong',{text:l.title})),el('div',{class:'bar'},el('span',{text:'YouTube'}),el('span',{text:'Watch on YouTube ↗'}))));
+    sec.append(el('p',{class:'why'},el('b',{text:'Why watch this: '}),'hearing it explained a second way helps the ideas stick.'+(location.protocol==='file:'?' Videos play right on the page once the site is hosted online.':'')));
+  }
+  return sec;
+}
+function vocabBox(l){
+  return el('section',{class:'vocab'},el('h3',{text:'Words to know'}),el('dl',{},l.vocab.map(v=>el('div',{class:'vrow'},el('dt',{text:v[0]}),el('dd',{text:v[1]})))));
+}
+function takeBox(l){
+  return el('section',{class:'take'},el('h3',{text:'Key takeaways'}),el('ul',{},l.take.map(t=>el('li',{text:t}))));
+}
+
+function viewLesson(l){
+  const idx=LESSONS.indexOf(l),next=LESSONS[idx+1];
+  const status=el('div');
+  const refresh=()=>{
+    status.replaceChildren();
+    if(isDone(l))status.append(el('div',{class:'complete'},el('div',{},el('b',{text:'Lesson complete'}),el('div',{text:`You earned all ${lessonPts(l)} points here.`})),next?el('a',{class:'btn',href:'#'+hashOf(next),text:'Next: '+next.title}):el('a',{class:'btn',href:'#vault',text:'See My Vault'})));
+  };
+  const wrap=el('div',{},
+    el('a',{class:'crumb',href:'#lessons'},icon(BACK),'All lessons'),
+    el('header',{class:'l-head'},el('div',{class:'eyebrow',text:`${PHASES[l.phase-1].title} · Lesson ${l.id} · ${l.mins} min`}),el('h1',{text:l.title}),el('p',{text:l.blurb})));
+  wrap.append(bodySec(l.body[0]));
+  wrap.append(quizCard(l,refresh));
+  l.body.slice(1).forEach(b=>{wrap.append(bodySec(b))});
+  if(l.cards)wrap.append(el('div',{class:'cards3'},l.cards.map(c=>el('div',{class:'info'},el('h4',{text:c[0]}),el('p',{text:c[1]}),el('em',{text:c[2]})))));
+  (l.body2||[]).forEach(b=>wrap.append(bodySec(b)));
+  if(l.sim)wrap.append(SIMS[l.sim]());
+  wrap.append(el('section',{class:'body-sec lifewrap'},el('h3',{text:'Put it all together: Life Simulator'}),el('p',{text:'Run 12 months of real money decisions and see how what you just learned plays out. Your progress carries across every lesson.'}),viewConsole(true)));
+  wrap.append(watchCard(l),vocabBox(l),takeBox(l),scenCard(l,refresh),status);
+  wrap.append(el('button',{class:'ask-link',type:'button',onclick:()=>{pendingAsk=`Explain "${l.title}" to me like I'm new to money. Use one real-life example.`;location.hash='mentor'}},'Ask Val about this lesson →'));
+  refresh();
+  return wrap;
+}
+
+/* ---------- life simulator console ---------- */
+const LIFE={income:2200,needs:1100,limit:2000,months:12};
+const gauss=()=>{let u=0,v=0;while(!u)u=Math.random();while(!v)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v)};
+const EVENTS=[
+ {k:'cost',t:'Cracked phone screen',d:'You dropped your phone. A repair shop quotes $180.',amt:180,skip:{msg:'You live with the crack. No cost this month.',fx:{}}},
+ {k:'cost',t:'Friend’s birthday dinner',d:'A group dinner is planned. Your share is about $45.',amt:45,skip:{msg:'You skip it. Your wallet is fine, and your friend understands.',fx:{}}},
+ {k:'cost',t:'Concert tickets on sale',d:'Your favorite artist is touring. Tickets are $120 and may sell out.',amt:120,skip:{msg:'You pass. Another show will come around.',fx:{}}},
+ {k:'cost',t:'Car trouble',d:'Your ride to work needs a $350 repair.',amt:350,skip:{msg:'You skip the repair, miss shifts, and lose $150 of income.',fx:{cash:-150}}},
+ {k:'cost',t:'Flash sale',d:'Sneakers you like are $90, and a 10-minute timer is ticking.',amt:90,skip:{msg:'You let the timer run out. No harm done.',fx:{}}},
+ {k:'cost',t:'Dentist visit',d:'A checkup and a filling leave you with a $200 bill.',amt:200,skip:{msg:'You delay the visit. It may cost more later, so plan for it.',fx:{}}},
+ {k:'cost',t:'School trip',d:'Your class trip costs $150 by the end of the month.',amt:150,skip:{msg:'You skip the trip.',fx:{}}},
+ {k:'gain',t:'Birthday money',d:'Relatives send you $100.',amt:100},
+ {k:'gain',t:'Extra shifts bonus',d:'You worked extra and earned a $250 bonus.',amt:250},
+ {k:'gain',t:'Tax refund',d:'You filed a return and got a $180 refund from withholding.',amt:180}
+];
+function newLife(){
+  const L={m:0,cash:600,sav:0,inv:0,debt:0,missed:0,streak:0,fees:0,interestPaid:0,invGain:0,score:700,hist:[600],log:['Welcome. You start with $600 cash, a $2,000 card limit, and a steady job.'],plan:{wants:350,save:15,inv:5,pay:'full'},used:[],event:null,evDone:null,over:false};
+  L.event=drawEvent(L);return L;
+}
+function drawEvent(L){
+  if(Math.random()<0.15)return null;
+  const pool=EVENTS.map((e,i)=>i).filter(i=>!L.used.includes(i));
+  if(!pool.length)return null;
+  const i=pool[Math.floor(Math.random()*pool.length)];L.used.push(i);return EVENTS[i];
+}
+const calcScore=L=>Math.round(Math.max(300,Math.min(850,560+140*(1-Math.min(1,(L.debt/LIFE.limit)/0.6))+Math.min(60,L.streak*5)-L.missed*40)));
+const nwOf=L=>L.cash+L.sav+L.inv-L.debt;
+let L=null;
+
+function runMonth(){
+  const P=L.plan,inc=LIFE.income,log=[];
+  const sv=Math.round(inc*P.save/100),iv=Math.round(inc*P.inv/100);
+  L.cash+=inc-LIFE.needs-P.wants-sv-iv;L.sav+=sv;L.inv+=iv;
+  log.push(`Paid ${usd(LIFE.needs)} needs and ${usd(P.wants)} wants. Saved ${usd(sv)} and invested ${usd(iv)}.`);
+  const interest=L.debt*0.02;L.debt+=interest;L.interestPaid+=interest;
+  if(L.debt>0.5){
+    const minPay=Math.min(L.debt,Math.max(25,L.debt*0.03));
+    let want=P.pay==='full'?L.debt:P.pay==='half'?L.debt/2:minPay;want=Math.max(want,minPay);
+    const pay=Math.min(want,Math.max(0,L.cash));
+    if(pay<minPay-0.01){L.missed++;L.streak=0;L.debt+=30;L.fees+=30;log.push('You could not cover the minimum card payment. A $30 late fee was added and your score dropped.')}else L.streak++;
+    L.cash-=pay;L.debt-=pay;
+    log.push(`Card: ${usd(interest)} interest added (24% APR), you paid ${usd(pay)}.`);
+  }else L.streak++;
+  if(L.cash<0){
+    const need=-L.cash,fromSav=Math.min(L.sav,need);L.sav-=fromSav;L.cash+=fromSav;
+    if(L.cash<0){L.debt+=-L.cash;log.push(`Short on cash: ${usd(-L.cash)} went onto the card.`);L.cash=0}
+    else log.push(`Short on cash: ${usd(fromSav)} came out of savings.`);
+  }
+  L.sav*=1+0.04/12;
+  const r=0.006+0.035*gauss(),before=L.inv;L.inv*=1+r;L.invGain+=L.inv-before;
+  log.push(`Savings earned interest. Your investments ${r>=0?'rose':'fell'} ${Math.abs(r*100).toFixed(1)}% this month.`);
+  L.m++;L.score=calcScore(L);L.hist.push(nwOf(L));L.log=log;L.evDone=null;
+  if(L.m>=LIFE.months){L.over=true;L.event=null;if(!S.life){S.life=1;save();updatePts();toast('+25 points! Simulator complete!')}}
+  else L.event=drawEvent(L);
+}
+function resolveEvent(opt){
+  const e=L.event;let msg='';
+  if(e.k==='cost'){
+    if(opt==='cash'){L.cash-=e.amt;msg=`You paid ${usd(e.amt)} from cash.`}
+    else if(opt==='card'){L.debt+=e.amt;msg=`You put ${usd(e.amt)} on the card. At 24% APR it costs extra if you carry it.`}
+    else if(opt==='sav'){L.sav-=e.amt;msg=`You used ${usd(e.amt)} of savings. That is what an emergency fund is for.`}
+    else{msg=e.skip.msg;if(e.skip.fx.cash)L.cash+=e.skip.fx.cash}
+  }else{
+    if(opt==='save'){L.sav+=e.amt;msg=`You saved all ${usd(e.amt)}.`}
+    else if(opt==='spend'){msg=`You spent ${usd(e.amt)} on yourself. Fun, and gone.`}
+    else if(opt==='card'){const p=Math.min(L.debt,e.amt);L.debt-=p;L.sav+=e.amt-p;msg=p>0?`You paid ${usd(p)} toward your card.`:'You had no card debt, so it went to savings.'}
+    else{L.inv+=e.amt;msg=`You invested ${usd(e.amt)}.`}
+  }
+  L.evDone=msg;L.hist[L.hist.length-1]=nwOf(L);
+}
+
+function nwChart(hist){
+  const W=600,H=210,Lm=12,R=70,T=34,B=28,max=Math.max(...hist,1),min=Math.min(...hist,0),span=Math.max(1,max-min),n=LIFE.months;
+  const X=i=>Lm+(W-Lm-R)*i/n,Y=v=>T+(H-T-B)*(1-(v-min)/span);
+  const line=hist.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+' '+Y(v).toFixed(1)).join(' ');
+  const g=svg('svg',{class:'chart',viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':`Net worth over ${hist.length-1} months. Now ${usd(hist[hist.length-1])}.`});
+  [0,.5,1].forEach(f=>g.append(svg('line',{x1:Lm,x2:W-R,y1:Y(min+span*f),y2:Y(min+span*f),stroke:'#1e2633','stroke-width':1})));
+  g.append(svg('path',{d:line,fill:'none',stroke:'#38bdf8','stroke-width':3}));
+  const last=hist.length-1;g.append(svg('circle',{cx:X(last),cy:Y(hist[last]),r:5,fill:'#22c55e'}));
+  const tx=(x,y,t,a,f)=>{const e=svg('text',{x,y,'text-anchor':a,fill:f||'#7c889c','font-size':12,'font-family':'JetBrains Mono, monospace'});e.textContent=t;g.append(e)};
+  tx(Lm,16,'Net worth by month','start');tx(Lm,H-8,'Month 0','start');tx(W-R,H-8,'Month '+n,'end');tx(X(last)+10,Y(hist[last])+4,usd(hist[last]),'start','#22c55e');
+  return g;
+}
+
+function viewConsole(embed){
+  if(!L)L=newLife();
+  const tabs=el('div',{class:'c-tabs'}),stats=el('div',{class:'stats',style:'grid-template-columns:repeat(3,1fr)'}),eventBox=el('div',{class:'lf-event'}),chartBox=el('div'),logBox=el('div',{class:'lf-log'}),actions=el('div',{class:'lf-actions'}),planNote=el('p',{class:'c-note'});
+  const wS=slider('lf-w','Wants spending per month',0,800,25,L.plan.wants,usd,v=>{L.plan.wants=v;draw()});
+  const sS=slider('lf-s','Auto-save (share of pay)',0,40,1,L.plan.save,v=>v+'%',v=>{L.plan.save=v;draw()});
+  const iS=slider('lf-i','Auto-invest (share of pay)',0,30,1,L.plan.inv,v=>v+'%',v=>{L.plan.inv=v;draw()});
+  const payOpts=[['min','Minimum'],['half','Half'],['full','Full balance']];
+  const payBtns=payOpts.map(([k,t])=>el('button',{class:'seg',type:'button',text:t,onclick:()=>{L.plan.pay=k;draw()}}));
+  const payRow=el('div',{class:'ctl'},el('label',{},el('span',{text:'Card payment each month'})),el('div',{class:'segs',role:'group','aria-label':'Card payment'},payBtns));
+  function draw(){
+    const cushion=(L.cash+L.sav)/LIFE.needs,dr=L.debt/LIFE.limit;
+    tabs.replaceChildren(
+      tab('Cash cushion',cushion>=3?'Strong':cushion>=1?'Building':'Thin',band(cushion,3,1),cushion/3*100),
+      tab('Card debt',L.debt<1?'Clear':dr<.3?'Low':'High',L.debt<1?'g':dr<.3?'a':'r',dr*100),
+      tab('Credit score',String(L.score),L.score>=720?'g':L.score>=660?'a':'r',(L.score-300)/550*100));
+    const nw=nwOf(L);
+    stats.replaceChildren(stat('Month',`${Math.min(L.m+1,LIFE.months)}/${LIFE.months}`,'',L.over?'finished':'in progress'),stat('Cash',usd(L.cash)),stat('Savings',usd(L.sav),'','4% APY'),stat('Invested',usd(L.inv),'','varies'),stat('Card debt',usd(L.debt),L.debt<1?'good':'bad','24% APR'),stat('Net worth',usd(nw),nw>=600?'good':'warn','assets − debt'));
+    payBtns.forEach((b,i)=>b.setAttribute('aria-pressed',String(L.plan.pay===payOpts[i][0])));
+    const left=LIFE.income-LIFE.needs-L.plan.wants-Math.round(LIFE.income*L.plan.save/100)-Math.round(LIFE.income*L.plan.inv/100);
+    planNote.textContent=`Take-home ${usd(LIFE.income)}, needs ${usd(LIFE.needs)}. After wants, saving, and investing you keep ${usd(left)} a month${left<0?' (that is a shortfall)':''}.`;
+    planNote.className='c-note'+(left<0?' neg':'');
+    drawEvent_();
+    chartBox.replaceChildren(nwChart(L.hist));
+    logBox.replaceChildren(el('h5',{text:L.m?`Month ${L.m} summary`:'Start'}),...L.log.map(t=>el('p',{text:t})));
+    actions.replaceChildren(L.over?el('button',{class:'lf-btn',type:'button',text:'Restart simulator',onclick:()=>{L=newLife();draw()}}):el('button',{class:'lf-btn',type:'button',disabled:!!(L.event&&!L.evDone),text:`Run month ${L.m+1} of ${LIFE.months}`,onclick:()=>{runMonth();draw()}}));
+    [wS,sS,iS].forEach(s=>{s._inp.disabled=L.over});
+  }
+  function drawEvent_(){
+    if(L.over){
+      const nw=nwOf(L),emer=(L.cash+L.sav)/LIFE.needs;
+      const grade=nw>=6000&&L.score>=720&&L.debt<1?'A':nw>=3500&&L.debt<500?'B':nw>=1500?'C':'D';
+      const tips=[];
+      tips.push(emer>=3?'You ended with 3+ months of needs saved. That is a strong emergency cushion.':emer>=1?'Your cushion is about '+emer.toFixed(1)+' months of needs. Keep building toward 3 to 6.':'Your cushion is thin. Try a higher auto-save rate next run.');
+      tips.push(L.interestPaid>1?`You paid ${usd(L.interestPaid)} in card interest and ${usd(L.fees)} in fees. Paying the full balance avoids both.`:'You paid almost no card interest. Paying in full is the best habit.');
+      tips.push(`Your investments ${L.invGain>=0?'gained':'lost'} ${usd(Math.abs(L.invGain))} over the year. Markets swing, which is why time horizon matters.`);
+      eventBox.replaceChildren(el('div',{class:'lf-result'},el('div',{class:'grade',text:grade}),el('div',{},el('h4',{text:`Year complete: ${usd(nw)} net worth`}),el('p',{text:`Credit score ${L.score}. Card debt ${usd(L.debt)}.`}),el('ul',{},tips.map(t=>el('li',{text:t}))))));
+      return;
+    }
+    if(!L.event){eventBox.replaceChildren(el('p',{class:'lf-none',text:'No surprises this month. Adjust your plan if you like, then run the month.'}));return}
+    const e=L.event,box=el('div',{});
+    box.append(el('div',{class:'lf-etag',text:e.k==='cost'?'Surprise cost':'Surprise income'}),el('h4',{text:e.t}),el('p',{text:e.d}));
+    const opts=e.k==='cost'?[['cash','Pay with cash'],['card','Put it on the card'],['sav','Use savings',L.sav<e.amt],['skip','Skip it']]:[['save','Save it'],['spend','Spend it'],['card','Pay down the card'],['inv','Invest it']];
+    if(L.evDone){box.append(el('div',{class:'lf-done',text:L.evDone}))}
+    else box.append(el('div',{class:'lf-opts'},opts.map(([k,t,dis])=>el('button',{class:'lf-opt',type:'button',disabled:!!dis,text:t+(dis?' (not enough)':''),onclick:()=>{resolveEvent(k);draw()}}))));
+    eventBox.replaceChildren(box);
+  }
+  draw();
+  const body=consoleBox('Life console','12-month money simulator',tabs,stats,eventBox,el('div',{class:'c-ctls'},wS,sS,iS,payRow),planNote,chartBox,actions,logBox);
+  if(embed)return body;
+  return el('div',{},
+    el('div',{class:'v-top'},el('h1',{text:'Life Simulator'}),el('p',{text:'You earn $2,200 a month after taxes, pay $1,100 in needs, and carry a $2,000 credit card at 24% APR. Set your plan, handle surprises, and run 12 months.'})),
+    body,
+    el('p',{class:'fine',text:'Savings earn 4% a year. Investments use a random monthly return with a long-run average of about 7% a year, so every run is different. This is a learning tool, not a prediction.'}));
+}
+
+/* mentor */
+let sample=null;
+try{const p=window.claude&&window.claude.use?window.claude.use('sample'):null;if(p&&p.then)p.then(s=>{sample=s}).catch(()=>{})}catch(e){}
+let pendingAsk=null,busy=false,lastRead='';
+const chat=[
+ {r:'bot',t:'hey, i’m Val (aka Vault AI)!'},
+ {r:'bot',t:'think of me as that friend who’s way too into money'},
+ {r:'bot',t:'ask me anything about budgeting, credit, saving, investing... whatever you need, i got you'}];
+const CHIPS=['build me a budget','explain compound interest','start building credit','is investing safe for a teen'];
+const INSTR='You are Val, the friendly mentor inside Project Compound (the AI mentor is called Vault AI), a financial literacy app for teens and young adults. Write like a smart friend texting: lowercase, casual, short sentences, concrete examples with small dollar amounts. When someone wants a plan or an explanation, give 3 to 5 numbered steps, each step as a bold line like **1. get specific about the goal** followed by one or two short sentences or a few "- " bullets. End plans with one line starting "bottom line:" that sums it up. Keep replies under 230 words. You give education, not personalized financial, tax or legal advice: no picking individual stocks or products, and for big decisions suggest talking with a parent, guardian or qualified professional. If asked something unrelated to money, steer back kindly in one sentence. Never claim returns are guaranteed.';
+const FALLBACK=[
+ [/budget/,'**1. start with take-home pay**\nsay you make $1,500 a month after taxes.\n\n**2. use 50/30/20**\n- $750 needs\n- $450 wants\n- $300 savings\n\n**3. track one month**\nwrite down every purchase, then adjust.\n\nbottom line: try the budget console in lesson 1.3.'],
+ [/compound/,'compound interest is interest earning interest. $100 a month at 7% for 30 years is about $122k on $36k put in (example math, not a promise). start early, even small. lesson 3.1 has a simulator.'],
+ [/credit/,'start with on-time payments (about 35% of your score) and low utilization. a common first step is a secured card or becoming an authorized user, then paying the full balance each month. lesson 2.1 covers it.'],
+ [/emergency|save|saving/,'**1. start tiny**\nput $500 to $1,000 in a separate savings account first.\n\n**2. automate it**\n- move $25 to $50 the day you get paid\n- use an fdic-insured bank or ncua credit union\n\n**3. build to 3-6 months of needs**\n\nbottom line: pay yourself first, even if it is small. lesson 1.6 has a savings console.'],
+ [/debt|loan|student/,'**1. know the 3 numbers**\nprincipal, rate, and term. a longer term means a smaller payment but more total interest.\n\n**2. federal before private**\nfederal loans usually have fixed rates and more protections.\n\nbottom line: borrow only what you need. try the loan console in lesson 2.4.'],
+ [/scam|fraud|phish/,'**watch for these red flags**\n- pressure to act right now\n- gift cards, wire transfers, or crypto as payment\n- anyone asking for a one-time code\n\nbottom line: if it feels off, go to the real app or website yourself. lesson 3.5 covers it.'],
+ [/tax|paycheck|job/,'gross pay is what you earn, net pay is what hits your account after taxes (federal, social security, medicare, maybe state). you fill out a w-4 so your employer withholds the right amount. lesson 3.4 walks through it.'],
+ [/invest|stock/,'investing has risk, and prices swing. most beginners start with broad index funds, only use money they won’t need for 5+ years, and keep an emergency fund first. a custodial account lets a parent help you open one. see lesson 3.2.']];
+function inline(parent,s){s.split(/(\*\*[^*]+\*\*)/).forEach(p=>{if(/^\*\*[^*]+\*\*$/.test(p))parent.append(el('strong',{text:p.slice(2,-2)}));else if(p)parent.append(p)})}
+function rich(node,text){node.replaceChildren();let ul=null;for(const line of text.split('\n')){const m=line.match(/^\s*[-*•]\s+(.*)/);if(m){if(!ul){ul=el('ul');node.append(ul)}const li=el('li');inline(li,m[1]);ul.append(li)}else{ul=null;if(line.trim()){const p=el('p',{class:/^bottom line/i.test(line.trim())?'callout':''});inline(p,line.trim());node.append(p)}}}}
+
+function viewMentor(){
+  const scroll=el('div',{class:'c-scroll',role:'log','aria-live':'polite','aria-label':'Conversation with Val'});
+  const col=el('div',{class:'c-col'});scroll.append(col);
+  const input=el('input',{id:'m-in',type:'text',placeholder:'Message','aria-label':'Message Val',autocomplete:'off'});
+  const send=el('button',{class:'sendb',type:'submit','aria-label':'Send'});
+  const sv=svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'});sv.append(svg('path',{d:'M3 11.5L20.5 3.5 13 21l-2.4-7.1z'}));send.append(sv);
+  const chips=el('div',{class:'chips'},CHIPS.map(c=>el('button',{class:'chipbtn',type:'button',text:c,onclick:()=>ask(c)})));
+  const paint=()=>{
+    col.replaceChildren(el('div',{class:'c-day',text:'Today'}));
+    chat.forEach((m,i)=>{
+      const b=el('div',{class:'bub '+(m.r==='me'?'me':'bot')});
+      if(m.pending)b.append(el('span',{class:'dots','aria-label':'Val is typing'},el('i'),el('i'),el('i')));
+      else if(m.r==='me')b.textContent=m.t;else rich(b,m.t);
+      col.append(b);
+      if(m.r==='me'&&i===chat.length-2&&chat[i+1]&&!chat[i+1].pending&&lastRead)col.append(el('div',{class:'read',text:'Read '+lastRead}));
+    });
+    scroll.scrollTop=scroll.scrollHeight;
+  };
+  async function ask(text){
+    text=(text||'').trim();if(!text||busy)return;
+    busy=true;send.disabled=true;chips.hidden=true;
+    lastRead=new Date().toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+    chat.push({r:'me',t:text});const bot={r:'bot',t:'',pending:true};chat.push(bot);paint();
+    try{
+      if(!sample){await new Promise(r=>setTimeout(r,700));const f=FALLBACK.find(x=>x[0].test(text.toLowerCase()));bot.t=f?f[1]:'good question. here’s how i’d start: figure out whether it’s a need or a want, check what it costs per month and per year, and see if it fits your budget before you buy. the lessons and consoles go deeper, and you can ask me about budgeting, saving, credit, loans, investing, or scams.';bot.pending=false;return}
+      const hist=chat.filter(m=>!m.pending).slice(-12).map(m=>(m.r==='me'?'Student: ':'Val: ')+m.t).join('\n');
+      const r=await sample(`${INSTR}\n\nConversation so far:\n${hist}\n\nWrite Val's next reply only, with no speaker label.`,{modelTier:'quick',cache:false,onText:({text:t})=>{bot.t=t;bot.pending=false;paint()}});
+      bot.t=r.text||bot.t;bot.pending=false;
+    }catch(e){
+      bot.pending=false;
+      bot.t=e&&e.code==='rate_limited'?'i’m getting a lot of questions right now. give me a minute and ask again.':e&&e.code==='not_granted'?'live answers need permission in this view. you can still use every lesson and console.':(e&&e.text)||'something went wrong on my end. try asking again.';
+    }finally{busy=false;send.disabled=false;paint();input.focus()}
+  }
+  const form=el('form',{class:'composer',onsubmit:e=>{e.preventDefault();const v=input.value;input.value='';ask(v)}},el('div',{class:'comp-in'},el('span',{class:'plus','aria-hidden':'true',text:'+'}),input,send));
+  paint();
+  if(pendingAsk){const q=pendingAsk;pendingAsk=null;setTimeout(()=>ask(q),0)}
+  else if(chat.length>3)chips.hidden=true;
+  const back=el('a',{class:'c-back',href:'#home','aria-label':'Back'});const bs=svg('svg',{viewBox:'0 0 24 24','aria-hidden':'true'});bs.append(svg('path',{d:BACK}));back.append(bs);
+  return el('div',{class:'chat-page'},
+    el('div',{class:'c-top'},back,el('div',{class:'c-who'},el('div',{class:'avatar','aria-hidden':'true',text:'V'}),el('b',{text:'Val'}),el('span',{text:'Vault AI'})),el('span')),
+    scroll,chips,form,el('p',{class:'disc',text:'Val teaches the basics. For big money decisions, talk with a parent, guardian, or qualified professional.'}));
+}
+
+/* my vault */
+const doorSvg=open=>{
+  const s=svg('svg',{viewBox:'0 0 56 56','aria-hidden':'true'});
+  s.append(svg('rect',{x:3,y:3,width:50,height:50,rx:13,fill:open?'#16a34a':'#1b2a73'}));
+  s.append(svg('circle',{cx:28,cy:28,r:15,fill:'none',stroke:'#ffd45e','stroke-width':3}));
+  s.append(svg('circle',{cx:28,cy:28,r:4,fill:'#ffd45e'}));
+  s.append(svg('path',{d:open?'M28 13v6M28 37v6M13 28h6':'M28 13v6M28 37v6M13 28h6M37 28h6',stroke:'#ffd45e','stroke-width':3,'stroke-linecap':'round'}));
+  return s;
+};
+let resetArmed=false;
+function viewVault(){
+  const p=points(),li=levelOf(p),nextL=LEVELS[li+1];
+  const max=MAXPTS;
+  const wrap=el('div',{},
+    el('div',{class:'v-top'},el('h1',{text:'My Vault'}),el('p',{text:'Your points, level, and which vault doors you have opened.'})),
+    el('div',{class:'level'},el('span',{class:'sm',text:'Level'}),el('div',{class:'big',text:LEVELS[li][1]}),
+      el('div',{class:'meter-l',role:'progressbar','aria-valuemin':0,'aria-valuemax':max,'aria-valuenow':p,'aria-label':'Points'},el('i',{style:`width:${p/max*100}%`})),
+      el('div',{class:'sm',text:`${p} of ${max} points`+(nextL?` · ${nextL[0]-p} more for ${nextL[1]}`:' · top level reached')})));
+  const doors=el('div',{class:'doors'});
+  PHASES.forEach(ph=>{
+    const ls=LESSONS.filter(l=>l.phase===ph.n),n=ls.filter(isDone).length,open=n===ls.length;
+    doors.append(el('div',{class:'door'+(open?' open':'')},doorSvg(open),el('h3',{text:ph.title.replace(/^Phase \d: /,'')}),el('small',{text:open?'Door open. All lessons complete.':`${n} of ${ls.length} lessons complete`}),el('a',{href:'#'+hashOf(ls.find(l=>!isDone(l))||ls[0]),class:'btn ghost',text:open?'Review':'Continue'})));
+  });
+  wrap.append(doors);
+  const reset=el('button',{class:'btn ghost',type:'button',text:'Reset progress',onclick:e=>{if(!resetArmed){resetArmed=true;e.target.textContent='Click again to erase all points';return}resetArmed=false;S={q:{},s:{},life:0};save();updatePts();route()}});
+  wrap.append(el('div',{class:'fine'},'Project Compound and Vault AI are for education and are not personalized financial, tax, or legal advice. Dollar figures and returns in the consoles are examples.',el('br'),reset));
+  return wrap;
+}
+
+/* ---------- router ---------- */
+function route(){
+  const h=(location.hash||'#home').slice(1);
+  let view,nav='home',chatMode=false;
+  const l=lessonFromHash(h);
+  if(l){view=viewLesson(l);nav='lessons';document.title=l.title+' | Project Compound'}
+  else if(h==='mentor'){view=viewMentor();chatMode=true;document.title='Vault AI | Project Compound'}
+  else if(h==='vault'){view=viewVault();nav='vault';document.title='My Vault | Project Compound'}
+  else if(h==='lessons'){view=viewLessons();nav='lessons';document.title='Lessons | Project Compound'}
+  else{view=viewHome();document.title='Project Compound'}
+  app.replaceChildren(view);
+  document.getElementById('nav').hidden=chatMode;
+  document.getElementById('pcard').hidden=chatMode;
+  document.getElementById('prog').hidden=chatMode;
+  document.body.style.overflow=chatMode?'hidden':'';
+  document.querySelectorAll('[data-nav]').forEach(a=>{if(a.dataset.nav===nav)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+  window.scrollTo(0,0);updatePts();onScroll();
+}
+function onScroll(){const d=document.documentElement,m=d.scrollHeight-d.clientHeight;document.getElementById('prog').style.width=(m>0?Math.min(100,scrollY/m*100):0)+'%'}
+window.addEventListener('scroll',onScroll,{passive:true});
+window.addEventListener('hashchange',route);
+route();
+
+/* ---------- 50-second demo mode (Shift+D, or open with ?demo) ---------- */
+(function(){
+  const css=document.createElement('style');
+  css.textContent=`html.demo{cursor:none;scrollbar-width:none}html.demo::-webkit-scrollbar{display:none}html.demo *{cursor:none!important}
+  #app.zm{transition:transform 1.3s cubic-bezier(.45,0,.2,1)}
+  #dcur{position:fixed;left:0;top:0;width:26px;height:26px;z-index:99999;pointer-events:none;transition:transform .8s cubic-bezier(.45,0,.2,1);filter:drop-shadow(0 3px 5px rgba(0,0,0,.35))}
+  #dcur i{position:absolute;left:-10px;top:-10px;width:30px;height:30px;border-radius:50%;border:3px solid #2f6fe4;opacity:0;transform:scale(.3)}
+  #dcur.click i{animation:dclick .5s ease-out}
+  @keyframes dclick{0%{opacity:.9;transform:scale(.3)}100%{opacity:0;transform:scale(1.5)}}
+  #dov{position:fixed;inset:0;z-index:99998;background:rgba(255,255,255,.96);display:grid;place-items:center;text-align:center;color:#1b2a73;font-family:inherit}
+  #dov h2{font-size:34px;font-weight:800;margin:0 0 8px}#dov p{color:#5b6477;margin:0 0 18px;font-size:16px}
+  #dov button{background:#1b2a73;color:#fff;border:0;border-radius:999px;padding:14px 30px;font-size:17px;font-weight:700;cursor:pointer;font-family:inherit}
+  #dov .cd{font-size:120px;font-weight:800}`;
+  document.head.append(css);
+  const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+  const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+  let running=false,abort=false,t0=0;
+  const until=async s=>{const w=s*1000-(performance.now()-t0);if(w>0)await sleep(w);if(abort)throw 0};
+  const ease=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+  const cur=document.createElement('div');cur.id='dcur';
+  cur.innerHTML='<i></i><svg viewBox="0 0 24 24" width="26" height="26"><path d="M4 2l15 9-6.5 1.5L9.5 19z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>';
+  let cx=innerWidth*.6,cy=innerHeight*.5;
+  const place=(x,y)=>{cx=x;cy=y;cur.style.transform=`translate(${x}px,${y}px)`};
+  const center=e=>{const r=e.getBoundingClientRect();return[r.left+r.width/2,r.top+r.height/2]};
+  async function moveTo(e,ms=800){cur.style.transitionDuration=ms+'ms';const[x,y]=center(e);place(x,y);await sleep(ms)}
+  async function click(e,ms=700){await moveTo(e,ms);cur.classList.remove('click');void cur.offsetWidth;cur.classList.add('click');await sleep(160);e.click();await sleep(250)}
+  function scrollTo(y,ms){return new Promise(res=>{const a=scrollY,t=performance.now();const f=n=>{const p=Math.min(1,(n-t)/ms);scrollTo_(a+(y-a)*ease(p));p<1?requestAnimationFrame(f):res()};requestAnimationFrame(f)})}
+  const scrollTo_=y=>window.scrollTo(0,y);
+  const maxY=()=>document.documentElement.scrollHeight-innerHeight;
+  async function focusOn(e,ms=900){const r=e.getBoundingClientRect();const y=Math.max(0,Math.min(maxY(),r.top+scrollY-Math.max(70,(innerHeight-r.height)/2)));await scrollTo(y,ms)}
+  const app=$('#app');
+  function zoom(e,k){
+    const a=app.getBoundingClientRect(),r=e.getBoundingClientRect();
+    const s=Math.max(1.05,Math.min(k,(innerWidth*.9)/r.width,(innerHeight*.85)/r.height));
+    app.classList.add('zm');app.style.transformOrigin=`${r.left+r.width/2-a.left}px ${r.top+r.height/2-a.top}px`;app.style.transform=`scale(${s})`;
+  }
+  const unzoom=async()=>{app.style.transform='none';await sleep(1300);app.classList.remove('zm');app.style.transformOrigin=''};
+  const go=async h=>{app.style.transform='none';app.classList.remove('zm');location.hash=h;await sleep(250);scrollTo_(0)};
+  async function drag(inp,to,ms=1500){const from=+inp.value,t=performance.now();while(true){const p=Math.min(1,(performance.now()-t)/ms);inp.value=from+(to-from)*ease(p);inp.dispatchEvent(new Event('input',{bubbles:true}));if(p>=1)break;await sleep(30)}}
+  async function typeInto(inp,text,ms=1400){inp.focus();for(let i=1;i<=text.length;i++){inp.value=text.slice(0,i);await sleep(ms/text.length)}}
+
+  const mark=n=>{(window.__marks=window.__marks||[]).push([n,Math.round(performance.now()-t0)])};
+  async function clickZ(e,k,nav){
+    await moveTo(e,650);
+    if(k)zoom(e,k);
+    await sleep(k?900:150);
+    cur.classList.remove('click');void cur.offsetWidth;cur.classList.add('click');await sleep(150);e.click();
+    if(nav){await sleep(300);unzoomNow()}else await sleep(200);
+  }
+  async function tour(){
+    const l=lessonById('1.3');
+    t0=performance.now();window.__marks=[];
+    place(innerWidth*.62,innerHeight*.6);await sleep(700);
+    // scroll down to the path, click Money Foundations (zoom on click)
+    const pc=$$('.pcard')[0];
+    await focusOn(pc,1000);mark('path');
+    await until(2.0);
+    await clickZ(pc,1.25,true);mark('lessons');
+    // lessons list, click 1.3
+    await until(3.8);
+    const row=$$('.lesson-row').find(r=>r.querySelector('.id').textContent==='1.3');
+    await focusOn(row,700);
+    await clickZ(row,1.12,true);mark('lesson');
+    // quiz
+    await until(6.0);
+    const qb=$('.qblock');await focusOn(qb,800);
+    await clickZ(qb.querySelectorAll('.opt')[l.quiz[0].a],1.3,false);
+    await click(qb.querySelector('.btn:not(.ok)'),450);mark('quizdone');
+    await until(9.6);await unzoom();
+    // one console
+    const con=$('.console');await focusOn(con,800);mark('console');
+    const rs=con.querySelectorAll('input[type=range]');
+    await clickZ(rs[0],1.3,false);
+    await drag(rs[0],+rs[0].max*.8,1300);
+    const r2=rs[2]||rs[1];
+    await moveTo(r2,500);await drag(r2,+r2.min+(+r2.max-+r2.min)*.25,1100);mark('consoledone');
+    await until(16.4);await unzoom();
+    // video: slow, show it playing
+    const wc=$('.watch');await focusOn(wc,1500);mark('video');
+    const fr=wc.querySelector('iframe');
+    await until(21.2);
+    if(fr){await clickZ(fr,1.15,false);fr.src=fr.src+(fr.src.includes('?')?'&':'?')+'autoplay=1&mute=1'}
+    else await moveTo(wc.querySelector('.vid')||wc,900);
+    await until(26.2);await unzoom();
+    await until(27.2);
+    // back to home: lessons complete, points and level jump
+    await go('home');mark('home');
+    LESSONS.slice(0,12).forEach(x=>{x.quiz.forEach((q,i)=>{S.q[x.id+':'+i]=1});S.s[x.id]=1});S.life=1;save();
+    const st=$('.stats3');
+    await focusOn(st,700);zoom(st,1.4);await sleep(750);
+    await jump();
+    await sleep(450);await unzoom();
+    const pcs=$('.pcards');await focusOn(pcs,700);zoom(pcs,1.15);await sleep(700);
+    fillMeters();await sleep(2100);mark('meters');
+    await until(37.6);
+    // Vault AI: full conversation
+    await scrollTo(0,350);unzoomNow();
+    await clickZ($('.pill-btn'),1.4,true);mark('chat');
+    await sleep(200);
+    await moveTo($('#m-in'),350);
+    await say('how do i build a budget?');
+    await say('what is a credit score?');
+    await say('is investing safe for a teen?');mark('sent');
+    await until(50);mark('end');
+  }
+  const pulse=b=>b.animate([{transform:'scale(1)'},{transform:'scale(1.3)',color:'#00a60e'},{transform:'scale(1)'}],{duration:240,easing:'ease-out'});
+  async function jump(){
+    const bs=$$('.stats3 .stat3 b'),pts=$('#pts');
+    const n=LESSONS.filter(isDone).length,P=points(),lv=levelOf(P);
+    bs.forEach(b=>{b.style.transformOrigin='left center'});
+    const T=2800,t=performance.now();let lN=-1,lP=-1,lL=-1;
+    while(true){
+      const p=Math.min(1,(performance.now()-t)/T),e=ease(p);
+      const cn=Math.round(n*e),cp=Math.round(P*e),cl=Math.min(lv,levelOf(P*e));
+      bs[0].textContent=cn+'/'+LESSONS.length;bs[1].textContent=cp;pts.textContent=cp;bs[2].textContent=LEVELS[cl][1];
+      if(cn!==lN){lN=cn;pulse(bs[0])}
+      if(cp-lP>=30||(p>=1&&cp!==lP)){lP=cp;pulse(bs[1]);pulse(pts)}
+      if(cl!==lL){lL=cl;pulse(bs[2])}
+      if(p>=1)break;await sleep(40);
+    }
+  }
+  function fillMeters(){
+    PHASES.forEach((ph,i)=>{
+      const ls=LESSONS.filter(l=>l.phase===ph.n),n=ls.filter(isDone).length,card=$$('.pcard')[i];
+      const m=card.querySelector('.meter i');m.style.transition='width 1.8s cubic-bezier(.3,0,.2,1)';m.style.width=(n/ls.length*100)+'%';
+      card.querySelector('p').textContent=`${ls.length} lessons · ${n} complete`;
+    });
+  }
+  async function say(text){
+    const inp=$('#m-in');await typeInto(inp,text,650);await sleep(100);
+    await click($('.sendb'),350);
+    const t=performance.now();
+    while(($('.dots')||$('.sendb').disabled)&&performance.now()-t<6000)await sleep(100);
+    await sleep(700);
+  }
+  async function start(){
+    if(running)return;running=true;abort=false;
+    $('#dov').remove();
+    await sleep(150);
+    S.q={};S.s={};S.life=0;save();updatePts();L=null;chat.length=3;
+    document.documentElement.classList.add('demo');document.body.append(cur);
+    await go('home');
+    try{await tour()}catch(e){}
+    document.documentElement.classList.remove('demo');cur.remove();unzoomNow();running=false;
+  }
+  function unzoomNow(){app.style.transform='none';app.classList.remove('zm')}
+  function arm(){
+    if(running||$('#dov'))return;
+    const ov=document.createElement('div');ov.id='dov';
+    ov.innerHTML='<div><h2>Demo mode</h2><p>A 50-second guided tour. Start your screen recorder, then click Start.<br>Press Esc any time to stop. This resets your progress.</p><button type="button">Start tour</button></div>';
+    ov.querySelector('button').onclick=start;document.body.append(ov);
+  }
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&running){abort=true}if(e.shiftKey&&e.key==='D')arm()});
+  window.runDemo=arm;
+  if(/[?&]demo\b/.test(location.search))arm();
+})();
+</script>
+</body>
+</html>
