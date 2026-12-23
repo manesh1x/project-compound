@@ -1,5 +1,7 @@
 # Project Compound
 
+[![tests](https://github.com/manesh1x/project-compound/actions/workflows/test.yml/badge.svg)](https://github.com/manesh1x/project-compound/actions/workflows/test.yml)
+
 A free financial literacy course for teens and young adults: 15 short lessons, 30 quiz questions, money simulators you can play with, and a mentor chat called Vault AI.
 
 **Live at [projectcompound.org](https://projectcompound.org)**
