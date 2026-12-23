@@ -1,0 +1,19 @@
+{
+  "name": "project-compound",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Free financial literacy course with interactive money simulators",
+  "type": "module",
+  "scripts": {
+    "start": "npx serve .",
+    "test": "node --test",
+    "lint": "eslint js test",
+    "format": "prettier --write js test"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.0.0",
+    "eslint": "^9.0.0",
+    "globals": "^15.0.0",
+    "prettier": "^3.0.0"
+  }
+}
